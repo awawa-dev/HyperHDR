@@ -27,23 +27,10 @@
 
 #include <effects/Animation4Music_PulseCycle.h>
 
-namespace
-{
-	constexpr double kDegreesPerSecond = 6.0;	// one full turn of the color wheel per minute
-	constexpr double kBeatJump = 60.0;			// color step on a strong beat
-	constexpr int    kBeatLevel = 150;			// a beat must reach at least this brightness...
-	constexpr int    kBeatRise = 50;			// ...and rise at least this much since the previous sample
-	constexpr auto   kBeatCooldown = std::chrono::milliseconds(400);
-}
-
 Animation4Music_PulseCycle::Animation4Music_PulseCycle() :
 	AnimationBaseMusic(),
 	_internalIndex(0),
-	_oldMulti(0),
-	_hue(0),
-	_lastValue(0),
-	_lastUpdate(std::chrono::steady_clock::now()),
-	_lastJump(_lastUpdate)
+	_oldMulti(0)
 {
 
 };
@@ -81,23 +68,10 @@ bool Animation4Music_PulseCycle::getImage(Image<ColorRgb>& newImage)
 	if (value < 0)
 		return false;
 
-	const auto now = std::chrono::steady_clock::now();
-	const double elapsed = std::chrono::duration<double>(now - _lastUpdate).count();
-	_lastUpdate = now;
-	_hue += kDegreesPerSecond * elapsed;
-
-	if (value >= kBeatLevel && value - _lastValue >= kBeatRise && now - _lastJump >= kBeatCooldown)
-	{
-		_hue += kBeatJump;
-		_lastJump = now;
-	}
-	_lastValue = value;
-
-	while (_hue >= 360.0)
-		_hue -= 360.0;
+	const double hue = _wheel.update(value);
 
 	uint8_t red, green, blue;
-	ColorRgb::hsv2rgb((uint16_t)_hue, 255, (uint8_t)std::min(value, 255), red, green, blue);
+	ColorRgb::hsv2rgb((uint16_t)hue, 255, (uint8_t)std::min(value, 255), red, green, blue);
 	newImage.fastBox(0, 0, newImage.width() - 1, newImage.height() - 1, red, green, blue);
 
 	return true;

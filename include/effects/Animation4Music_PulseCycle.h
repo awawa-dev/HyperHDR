@@ -5,11 +5,12 @@
 #endif
 
 #include <effects/AnimationBaseMusic.h>
+#include <effects/MusicColorWheel.h>
 
 #define AMUSIC_PULSECYCLE "Music: fullscreen pulse (COLOR CYCLE)"
 
 // Brightness follows the beat like the single color pulses, while the color
-// slowly travels around the color wheel and jumps ahead on strong beats.
+// travels around the color wheel and jumps ahead on beats (see MusicColorWheel).
 class Animation4Music_PulseCycle : public AnimationBaseMusic
 {
 public:
@@ -27,10 +28,7 @@ private:
 	uint32_t _internalIndex;
 	int 	 _oldMulti;
 
-	double	 _hue;
-	int		 _lastValue;
-	std::chrono::steady_clock::time_point _lastUpdate;
-	std::chrono::steady_clock::time_point _lastJump;
+	MusicColorWheel _wheel;
 
 private:
 	static bool isRegistered;

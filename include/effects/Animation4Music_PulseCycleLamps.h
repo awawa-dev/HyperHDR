@@ -6,6 +6,7 @@
 #endif
 
 #include <effects/AnimationBaseMusic.h>
+#include <effects/MusicColorWheel.h>
 
 #define AMUSIC_PULSECYCLELAMPS "Music: fullscreen pulse (COLOR CYCLE, EACH LAMP)"
 
@@ -27,11 +28,9 @@ private:
 	uint32_t _internalIndex;
 	int 	 _oldMulti;
 
+	MusicColorWheel _wheel;
 	double	 _hue;
 	int		 _value;
-	int		 _lastValue;
-	std::chrono::steady_clock::time_point _lastUpdate;
-	std::chrono::steady_clock::time_point _lastJump;
 
 private:
 	static bool isRegistered;
