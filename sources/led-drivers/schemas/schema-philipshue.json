@@ -166,6 +166,49 @@
 				}
 			}
 		},
+		"driveOtherLights": {
+			"type": "boolean",
+			"format": "checkbox",
+			"required" : true,
+			"title":"edt_dev_spec_driveOtherLights_title",
+			"default" : false,
+			"options": {
+				"dependencies": {
+					"useEntertainmentAPI": true
+				}
+			},
+			"propertyOrder" : 13.5
+		},
+		"otherLightIds": {
+			"type": "array",
+			"required" : true,
+			"title":"edt_dev_spec_otherLightIds_title",
+			"uniqueItems" : true,
+			"default" : [],
+			"items" : {
+				"type" : "string",
+				"title" : "edt_dev_spec_lightid_itemtitle"
+			},
+			"options": {
+				"dependencies": {
+					"driveOtherLights": true
+				}
+			},
+			"propertyOrder" : 13.6
+		},
+		"otherLightsFullBrightness": {
+			"type": "boolean",
+			"format": "checkbox",
+			"required" : true,
+			"title":"edt_dev_spec_otherLightsFullBrightness_title",
+			"default" : true,
+			"options": {
+				"dependencies": {
+					"driveOtherLights": true
+				}
+			},
+			"propertyOrder" : 13.7
+		},
 		"brightnessFactor": {
 			"type": "number",
 			"format" : "stepper",						
