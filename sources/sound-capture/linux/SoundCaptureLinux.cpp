@@ -183,9 +183,7 @@ void AlsaWorkerThread::run(){
 		if ((status = this->snd_pcm_hw_params_set_channels(handle, selected_hw_params, 1)) < 0) {
 			Error(_logger, "Cannot set snd_pcm_hw_params_set_channels: '{:s}'", this->snd_strerror(status));
 			throw 6;
-		}
-
-		Info(_logger, "Sound capture device '{:s}' opened: {:d} Hz, mono, S16_LE", (_device), exactRate);
+		}		
 
 		if ((status = this->snd_pcm_hw_params_set_period_size_near(handle, selected_hw_params, &periodSize, nullptr)) < 0)
 		{
@@ -209,6 +207,8 @@ void AlsaWorkerThread::run(){
 			Error(_logger, "Cannot set snd_pcm_hw_params: '{:s}'", this->snd_strerror(status));
 			throw 9;
 		}
+
+		Info(_logger, "Sound capture device '{:s}' opened: {:d} Hz, mono, S16_LE", (_device), exactRate);
 
 		if ((status = this->snd_pcm_state(handle)) != SND_PCM_STATE_PREPARED) {
 			Error(_logger, "Preparing device failed: '{:s}'", this->snd_strerror(status));
