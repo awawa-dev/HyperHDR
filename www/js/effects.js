@@ -63,6 +63,11 @@ $(document).ready( function() {
 	{
 		var devices =window.serverInfo.sound.sound_available;
 		var _soundEffect = window.schema.soundEffect;
+
+		// keep a manually configured device (not enumerated by the platform) selectable
+		var configuredDevice = (window.serverConfig != null && window.serverConfig.soundEffect != null) ? window.serverConfig.soundEffect.device : '';
+		if (typeof configuredDevice == 'string' && configuredDevice.length > 0 && devices.indexOf(configuredDevice) == -1)
+			devices.push(configuredDevice);
 		
 		_soundEffect.properties.device.enum = [];
 		_soundEffect.properties.device.options = {};

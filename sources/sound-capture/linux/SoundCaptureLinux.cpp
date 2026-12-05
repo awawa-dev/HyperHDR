@@ -176,7 +176,7 @@ void AlsaWorkerThread::run(){
 		}
 		else if (exactRate != 22050)
 		{
-			Error(_logger, "Cannot set rate to 22050");
+			Error(_logger, "Device '{:s}' negotiated a sample rate of {:d} Hz, but sound capture requires 22050 Hz", (_device), exactRate);
 			throw 5;
 		}
 
@@ -185,13 +185,15 @@ void AlsaWorkerThread::run(){
 			throw 6;
 		}
 
+		Info(_logger, "Sound capture device '{:s}' opened: {:d} Hz, mono, S16_LE", (_device), exactRate);
+
 		if ((status = this->snd_pcm_hw_params_set_period_size_near(handle, selected_hw_params, &periodSize, nullptr)) < 0)
 		{
 			Error(_logger, "Cannot set snd_pcm_hw_params_set_period_size_near: '{:s}'", this->snd_strerror(status));
 			throw 7;
 		}
 		else
-			Info(_logger, "Sound period size = %lu", (unsigned long)periodSize);
+			Info(_logger, "Sound period size = {:d}", (unsigned long)periodSize);
 
 		bufferSizeInBytes = periodSize * 2;	
 
@@ -201,7 +203,7 @@ void AlsaWorkerThread::run(){
 			throw 8;
 		}
 		else
-			Info(_logger, "Sound buffer size = %lu", (unsigned long)bufferSizeInBytes);		
+			Info(_logger, "Sound buffer size = {:d}", (unsigned long)bufferSizeInBytes);		
 
 		if ((status = this->snd_pcm_hw_params(handle, selected_hw_params)) < 0) {
 			Error(_logger, "Cannot set snd_pcm_hw_params: '{:s}'", this->snd_strerror(status));
@@ -244,7 +246,7 @@ void AlsaWorkerThread::run(){
 				initialMessage = true;
 			}
 			else if (!_exitNow)
-				printf("Underrun has occured. The sound frame is skipped\n");
+				Warning(_logger, "Underrun occurred. The sound frame is skipped");
 		}
 
 		if (retVal == -EPIPE && !_exitNow)
