@@ -31,13 +31,14 @@
 
 #define HAVE_POWER_MANAGEMENT
 
-namespace sdbus {
-	class IConnection;
-	class IProxy;
-}
+class SessionMonitorDBus;
+class SystemSuspendDBus;
 
 class SuspendHandler : public QObject {
 	Q_OBJECT
+
+	SessionMonitorDBus* _sessionMonitor = nullptr;
+	SystemSuspendDBus* _systemSuspend = nullptr;
 
 signals:
 	void SignalHibernate(bool wakeUp, hyperhdr::SystemComponent source);
@@ -45,15 +46,4 @@ signals:
 public:
 	SuspendHandler(bool sessionLocker = false);
 	~SuspendHandler();
-
-public slots:
-	void sleeping(bool sleep);
-
-private:
-	std::unique_ptr<sdbus::IProxy> _gnomeScreenSaverProxy;
-	std::unique_ptr<sdbus::IProxy> _kdePowerProxy;
-	std::unique_ptr<sdbus::IProxy> _xfcePowerProxy;
-	std::unique_ptr<sdbus::IConnection> _sessionBus;
-	std::unique_ptr<sdbus::IProxy> _suspendHandlerProxy;
-	std::unique_ptr<sdbus::IConnection> _dbusConnection;
 };
