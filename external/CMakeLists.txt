@@ -2,50 +2,65 @@
 # SQLite
 #=============================================================================
 
-if (NOT USE_SHARED_LIBS)
-	add_library(sqlite3 "${CMAKE_CURRENT_SOURCE_DIR}/sqlite/sqlite3.c")
-else()
-	add_library(sqlite3 SHARED "${CMAKE_CURRENT_SOURCE_DIR}/sqlite/sqlite3.c")
-	if(WIN32)
-	   target_compile_definitions(sqlite3
-		  INTERFACE
-			 "SQLITE_API=__declspec(dllimport)"
-		  PRIVATE
-			 "SQLITE_API=__declspec(dllexport)"
-	   )
-	else()
-	   target_compile_definitions(sqlite3
-		  INTERFACE
-			 "SQLITE_API=__attribute__((visibility(\"default\")))"
-	   )
-	endif()
-endif()
+add_library(sqlite3 STATIC "${CMAKE_CURRENT_SOURCE_DIR}/sqlite/sqlite3.c")
 
 target_include_directories(sqlite3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/sqlite")
-target_link_libraries(sqlite3 PRIVATE ${CMAKE_THREAD_LIBS_INIT} ${CMAKE_DL_LIBS})
 
-install(
-    TARGETS   sqlite3
-    LIBRARY   DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-    ARCHIVE   DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-)
-
-set_target_properties(sqlite3 PROPERTIES
-    OUTPUT_NAME   sqlite3
-)
+target_link_libraries(sqlite3 PRIVATE ${CMAKE_THREAD_LIBS_INIT})
 
 target_compile_definitions(sqlite3 PUBLIC
-	SQLITE_THREADSAFE=2
-	SQLITE_DEFAULT_MEMSTATUS=0
-	SQLITE_DEFAULT_SYNCHRONOUS=3
-	SQLITE_OMIT_AUTHORIZATION
-	SQLITE_OMIT_DEPRECATED
+    SQLITE_THREADSAFE=2
+)
+
+target_compile_definitions(sqlite3 PRIVATE
+    -DSQLITE_DEFAULT_MEMSTATUS=0
+    -DSQLITE_DEFAULT_SYNCHRONOUS=3
+    -DSQLITE_DQS=0
+    -DSQLITE_LIKE_DOESNT_MATCH_BLOBS
+    -DSQLITE_MAX_EXPR_DEPTH=0
+
+    -DSQLITE_OMIT_ANALYZE
+    -DSQLITE_OMIT_AUTHORIZATION
+    -DSQLITE_OMIT_AUTOINCREMENT
+    -DSQLITE_OMIT_COMPILEOPTION_DIAGS
+    -DSQLITE_OMIT_COMPLETE
+    -DSQLITE_OMIT_COMPOUND_SELECT
+    -DSQLITE_OMIT_CTE
+    -DSQLITE_OMIT_DATETIME_FUNCS
+    -DSQLITE_OMIT_DECLTYPE
+    -DSQLITE_OMIT_DEPRECATED
+    -DSQLITE_OMIT_DESERIALIZE
+    -DSQLITE_OMIT_EXPLAIN
+    -DSQLITE_OMIT_GET_TABLE
+    -DSQLITE_OMIT_INCRBLOB
+    -DSQLITE_OMIT_INTROSPECTION_PRAGMAS
+    -DSQLITE_OMIT_JSON
+    -DSQLITE_OMIT_LOAD_EXTENSION
+    -DSQLITE_OMIT_PROGRESS_CALLBACK
+    -DSQLITE_OMIT_REINDEX
+    -DSQLITE_OMIT_TCL_VARIABLE
+    -DSQLITE_OMIT_TRACE
+    -DSQLITE_OMIT_UTF16
+    -DSQLITE_OMIT_WINDOWFUNC
+
+    -DSQLITE_OMIT_FOREIGNKEY
+    -DSQLITE_OMIT_TRIGGER
+    -DSQLITE_OMIT_VIEW
+    -DSQLITE_OMIT_UPSERT
+    -DSQLITE_OMIT_GENERATED_COLUMNS
+    -DSQLITE_OMIT_INTEGRITY_CHECK
 )
 
 if(MSVC)
-    target_compile_options(sqlite3 PRIVATE /W0)
+	target_compile_options(sqlite3 PRIVATE
+		/W0
+		$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:/O1>
+	)
 else()
-    target_compile_options(sqlite3 PRIVATE -w)
+	target_compile_options(sqlite3 PRIVATE
+		-w
+		$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-Os>
+	)
 endif()
 
 #=============================================================================
@@ -85,6 +100,7 @@ endif()
 
 if(ENABLE_WS281XPWM)
 	file(READ "${CMAKE_CURRENT_SOURCE_DIR}/rpi_ws281x/CMakeLists.txt" FILE_CONTENTS)
+	string(REPLACE "cmake_minimum_required(VERSION 3.0.0)" "cmake_minimum_required(VERSION 3.5.0)" FILE_CONTENTS "${FILE_CONTENTS}")
 	string(REPLACE "if(BUILD_SHARED)" "if(USE_SHARED_LIBS AND ENABLE_DEPENDENCY_PACKAGING)" FILE_CONTENTS "${FILE_CONTENTS}")
 	if(NOT USE_PRECOMPILED_HEADERS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/rpi_ws281x/version")
 		message("Renaming ws281x version file to avoid conflicts with c++20")
@@ -264,43 +280,9 @@ endfunction()
 #=============================================================================
 
 if ( ENABLE_MQTT )
-	if (USE_SYSTEM_MQTT_LIBS)
-		message(STATUS "${YellowColor}Try using the qmqtt system libraries instead of the embedded submodule. Absolutely no guarantee.${ColorReset}")
-
-		find_package(Qmqtt)
-
-		if (NOT QMQTT_FOUND)
-			message(WARNING "${RedColor}Could NOT find qmqtt system libraries, build static qmqtt libraries${ColorReset}")
-			#Fallback: build qmqtt static libray inside project
-			set(DEFAULT_USE_SYSTEM_MQTT_LIBS OFF PARENT_SCOPE)
-			set(USE_SYSTEM_MQTT_LIBS OFF)
-		else()
-			message(STATUS "Found system QMQTT libs.")
-		endif()
-	endif()
-
-	if (NOT USE_SYSTEM_MQTT_LIBS)
-		# HyperHDR workaround for fixed Qt5 version
-		file(READ "${CMAKE_CURRENT_SOURCE_DIR}/qmqtt/CMakeLists.txt" FILE_CONTENTS)
-		string(REPLACE "Qt5" "Qt${Qt_VERSION}" FILE_CONTENTS "${FILE_CONTENTS}")
-		string(REPLACE "find_package" "#find_package" FILE_CONTENTS "${FILE_CONTENTS}")
-		file(WRITE "${CMAKE_CURRENT_SOURCE_DIR}/qmqtt/CMakeLists.txt" "${FILE_CONTENTS}")
-
-		cmake_policy(PUSH)
-
-		if (NOT USE_SHARED_LIBS)
-			set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-			set(qmqtt_SHARED OFF)
-		endif()
-
-		add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/qmqtt)
-
-		if (NOT USE_SHARED_LIBS)
-			target_compile_definitions(qmqtt INTERFACE MQTT_PROJECT_INCLUDE_SRC)
-		endif()
-
-		cmake_policy(POP)
-	endif()
+		add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/core_mqtt)
+		set_target_properties(core_mqtt PROPERTIES INTERFACE_SOURCES "")
+		target_include_directories(core_mqtt PUBLIC ${CMAKE_SOURCE_DIR}/include/mqtt)
 endif()
 
 #=============================================================================
@@ -321,26 +303,6 @@ if ( ENABLE_ZSTD )
 		add_library(zstd::zstd ALIAS libzstd)
 	endif()
 ENDIF()
-
-#=============================================================================
-# sdbus-cpp
-#=============================================================================
-
-if (UNIX AND NOT APPLE AND (ENABLE_POWER_MANAGEMENT OR ENABLE_PIPEWIRE))
-	if (USE_SYSTEM_SDBUS_CPP_LIBS)
-		pkg_check_modules (sdbus-c++ sdbus-c++>=2.0.0)
-
-		if(NOT sdbus-c++_FOUND)
-			message( WARNING "Could not find: sdbus-c++>=2.0.0. Fallback to sdbus-c++ submodule." )
-		endif()
-	endif()
-
-	if(NOT sdbus-c++_FOUND)
-		message( "Using sdbus-c++ submodule." )
-		set(SDBUSCPP_BUILD_DOCS OFF CACHE BOOL "No doc")
-		add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/sdbus-cpp)
-	endif()
-endif()
 
 #=============================================================================
 # STB
