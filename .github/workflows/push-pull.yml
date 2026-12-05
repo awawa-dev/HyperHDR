@@ -17,7 +17,7 @@ jobs:
 
   Linux:
     name: ${{ matrix.architecture }}/${{ matrix.distroName}}:${{ matrix.distroVersion }}
-    runs-on: ${{ startsWith(matrix.architecture, 'arm') && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    runs-on: ${{ matrix.architecture == 'armhf' && 'ubuntu-24.04-arm' || matrix.architecture == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     if: (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository)
     env:
       platform: ${{ startsWith(matrix.architecture, 'arm') && 'rpi' || 'linux' }}
