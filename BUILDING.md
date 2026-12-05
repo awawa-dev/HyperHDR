@@ -109,17 +109,13 @@ pi@ubuntu:~/hyperhdr$ ./build.sh
 
 Required environmental options:
 PLATFORM - one of the supported targets: osx|windows|linux|rpi
-DISTRO_NAME  | DISTRO_VERSION | ARCHITECTURE - these are only for linux targets
-   debian    | bullseye       | armhf
+DISTRO_NAME  | DISTRO_VERSION | ARCHITECTURE - these are only for linux targets   
    debian    | bullseye       | arm64
    debian    | bullseye       | amd64
-   debian    | bookworm       | armhf
    debian    | bookworm       | arm64
    debian    | bookworm       | amd64
-   debian    | trixie         | armhf
    debian    | trixie         | arm64
    debian    | trixie         | amd64
-   debian    | forky          | armhf
    debian    | forky          | arm64
    debian    | forky          | amd64
    ubuntu    | noble          | amd64
