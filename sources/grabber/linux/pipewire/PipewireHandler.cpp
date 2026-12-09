@@ -1695,6 +1695,10 @@ pw_stream* PipewireHandler::createCapturingStream()
 	spa_fraction pwFramerateMin = SPA_FRACTION(0, 1);
 	spa_fraction pwFramerateDefault = SPA_FRACTION(_requestedFPS, 1);
 	spa_fraction pwFramerateMax = SPA_FRACTION(60, 1);
+	// Cap how often the compositor produces frames for us (Mutter paces streams by maxFramerate;
+	// without it the stream runs at the monitor refresh rate, e.g. 240 Hz).
+	spa_fraction pwMaxFramerateMin = SPA_FRACTION(1, 1);
+	spa_fraction pwMaxFramerate = SPA_FRACTION(_requestedFPS, 1);
 
 	pw_properties* reuseProps = pw_properties_new_string("pipewire.client.reuse=1");
 	
@@ -1744,6 +1748,7 @@ pw_stream* PipewireHandler::createCapturingStream()
 
 					spa_pod_builder_add(&spaBuilder, SPA_FORMAT_VIDEO_size, SPA_POD_CHOICE_RANGE_Rectangle(&pwScreenBoundsDefault, &pwScreenBoundsMin, &pwScreenBoundsMax), 0);
 					spa_pod_builder_add(&spaBuilder, SPA_FORMAT_VIDEO_framerate, SPA_POD_CHOICE_RANGE_Fraction(&pwFramerateDefault, &pwFramerateMin, &pwFramerateMax), 0);
+					spa_pod_builder_add(&spaBuilder, SPA_FORMAT_VIDEO_maxFramerate, SPA_POD_CHOICE_RANGE_Fraction(&pwMaxFramerate, &pwMaxFramerateMin, &pwMaxFramerate), 0);
 					streamParams.push_back(reinterpret_cast<spa_pod*> (spa_pod_builder_pop(&spaBuilder, &frameDMA[0])));
 				}
 		}
@@ -1757,7 +1762,8 @@ pw_stream* PipewireHandler::createCapturingStream()
 				SPA_VIDEO_FORMAT_BGRx, SPA_VIDEO_FORMAT_BGRx, SPA_VIDEO_FORMAT_BGRA,
 				SPA_VIDEO_FORMAT_RGBx, SPA_VIDEO_FORMAT_RGBA),
 			SPA_FORMAT_VIDEO_size, SPA_POD_CHOICE_RANGE_Rectangle(&pwScreenBoundsDefault, &pwScreenBoundsMin, &pwScreenBoundsMax),
-			SPA_FORMAT_VIDEO_framerate, SPA_POD_CHOICE_RANGE_Fraction(&pwFramerateDefault, &pwFramerateMin, &pwFramerateMax))) );
+			SPA_FORMAT_VIDEO_framerate, SPA_POD_CHOICE_RANGE_Fraction(&pwFramerateDefault, &pwFramerateMin, &pwFramerateMax),
+			SPA_FORMAT_VIDEO_maxFramerate, SPA_POD_CHOICE_RANGE_Fraction(&pwMaxFramerate, &pwMaxFramerateMin, &pwMaxFramerate))) );
 
 		pw_stream_add_listener(stream, &_pwStreamListener, &pwStreamEvents, this);
 

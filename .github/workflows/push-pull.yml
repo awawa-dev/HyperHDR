@@ -25,7 +25,7 @@ jobs:
       matrix:
         distroName: [debian]
         distroVersion: [bullseye, bookworm, trixie, forky]
-        architecture: [amd64, armhf, arm64]        
+        architecture: [amd64, arm64]        
         include:
           - distroName: ubuntu
             distroVersion: noble
@@ -481,7 +481,7 @@ jobs:
           merge-multiple: true          
 
       - name: Create draft release
-        uses: softprops/action-gh-release@v3.0.3
+        uses: softprops/action-gh-release@v3.0.4
         with:
           name: HyperHDR ${{ env.VERSION }}
           tag_name: ${{ env.TAG }}
