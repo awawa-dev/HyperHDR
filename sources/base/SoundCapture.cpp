@@ -233,6 +233,8 @@ bool SoundCapture::analyzeSpectrum(int16_t soundBuffer[], int sizeP)
 			uint32_t res = std::sqrt(((int32_t)soundBuffer[i]) * soundBuffer[i] + ((int32_t)imgBuffer[i]) * imgBuffer[i]);
 
 			resultFFT.AddResult(samplerIndex, res);
+			if (i < SOUNDCAP_SPECTRUM_BINS)
+				resultFFT._spectrum[i] = res / 16384.0f;
 			samplerCount++;
 
 			if (samplerIndex < SOUNDCAP_RESULT_RES - 1)

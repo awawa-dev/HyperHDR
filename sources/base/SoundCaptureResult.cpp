@@ -63,6 +63,7 @@ ColorRgb SoundCaptureResult::getRangeColor(uint8_t index) const
 void SoundCaptureResult::ClearResult()
 {
 	memset(pureResult, 0, sizeof(pureResult));
+	memset(_spectrum, 0, sizeof(_spectrum));
 }
 
 void SoundCaptureResult::AddResult(int samplerIndex, uint32_t val)
@@ -380,6 +381,7 @@ void SoundCaptureResult::ResetData()
 	memset(pureScaledResult, 0, sizeof(pureScaledResult));
 	memset(buffScaledResult, 0, sizeof(buffScaledResult));
 	memset(maxResult, 0, sizeof(maxResult));
+	memset(_spectrum, 0, sizeof(_spectrum));
 
 	for (int i = 0; i < SOUNDCAP_RESULT_RES; i++)
 		deltas[i] = 10;
@@ -398,4 +400,9 @@ void SoundCaptureResult::ResetData()
 void SoundCaptureResult::GetBufResult(uint8_t* dest, size_t size) {
 	size_t c = std::min(size, sizeof(buffScaledResult));
 	memcpy(dest, buffScaledResult, c);
+}
+
+void SoundCaptureResult::GetSpectrum(float* dest, size_t count) const
+{
+	memcpy(dest, _spectrum, std::min(count, static_cast<size_t>(SOUNDCAP_SPECTRUM_BINS)) * sizeof(float));
 }
