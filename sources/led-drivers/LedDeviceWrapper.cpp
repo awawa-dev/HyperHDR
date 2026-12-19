@@ -41,9 +41,6 @@ void LedDeviceWrapper::createLedDevice(QJsonObject config, int smoothingInterval
 	QThread* thread = new QThread();
 	thread->setObjectName(QString("LedDeviceThread%1").arg(instanceIndex));
 
-	// start the thread
-	thread->start();
-
 	QObject::connect(thread, &QThread::started, this, [this, threadReadyPromisePtr, config, instanceIndex, disableOnStartup]() {
 		_ledDevice = std::unique_ptr<LedDevice, void(*)(LedDevice*)>(
 			hyperhdr::leds::CONSTRUCT_LED_DEVICE(config),
@@ -70,6 +67,8 @@ void LedDeviceWrapper::createLedDevice(QJsonObject config, int smoothingInterval
 	#endif
 	);
 
+	// Connect before starting so the worker cannot emit started before the promise handler is installed.
+	thread->start();
 	threadReadyPromisePtr->get_future().get();
 }
 
