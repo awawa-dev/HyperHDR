@@ -5,6 +5,7 @@
 #define SOUNDCAP_N_WAVE      1024
 #define SOUNDCAP_LOG2_N_WAVE 10
 #define SOUNDCAP_RESULT_RES  8
+#define SOUNDCAP_SPECTRUM_BINS (SOUNDCAP_N_WAVE / 2)
 
 struct MovingTarget
 {
@@ -45,6 +46,9 @@ class SoundCaptureResult
 	ColorRgb color[SOUNDCAP_RESULT_RES];
 	int32_t  averageDelta;
 
+	// magnitude of every FFT bin (21.5 Hz each), about 0..1 (a full-scale sine is about 1)
+	float    _spectrum[SOUNDCAP_SPECTRUM_BINS];
+
 	ColorRgb _lastPrevColor;
 	int32_t  _scaledAverage;
 	int32_t  _oldScaledAverage;
@@ -62,6 +66,7 @@ public:
 	uint32_t getResultIndex();
 	void ResetData();
 	void GetBufResult(uint8_t* dest, size_t size);
+	void GetSpectrum(float* dest, size_t count) const;
 	ColorRgb getRangeColor(uint8_t index) const;
 	void RestoreFullLum(ColorRgb& color, int scale = 32);
 	int32_t	getValue(int isMulti);
