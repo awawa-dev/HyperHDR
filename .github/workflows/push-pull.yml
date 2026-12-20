@@ -130,6 +130,24 @@ jobs:
             key: macOS-${{ matrix.NICE_NAME }}-ccache-${{ github.run_id }}
             restore-keys: macOS-${{ matrix.NICE_NAME }}-ccache
 
+      - name: Freeze homebrew-core for Intel (x64)
+        if: matrix.NICE_NAME == 'x64'
+        shell: bash
+        env:
+          HOMEBREW_CORE_SHA: 769a827bd2e99ca8f4efcfc95faab68b3d778299
+        run: |
+          CORE="$(brew --repository)/Library/Taps/homebrew/homebrew-core"
+          rm -rf "$CORE"
+          mkdir -p "$CORE"
+          git init -q "$CORE"
+          git -C "$CORE" remote add origin https://github.com/Homebrew/homebrew-core
+          git -C "$CORE" fetch -q --depth 1 origin "$HOMEBREW_CORE_SHA"
+          git -C "$CORE" checkout -q --detach FETCH_HEAD
+          echo "HOMEBREW_NO_INSTALL_FROM_API=1" >> "$GITHUB_ENV"
+          echo "HOMEBREW_NO_AUTO_UPDATE=1" >> "$GITHUB_ENV"
+          echo "HOMEBREW_NO_INSTALL_UPGRADE=1" >> "$GITHUB_ENV"
+          echo "HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1" >> "$GITHUB_ENV"
+
       # Install deps
       - name: Install deps
         shell: bash
