@@ -878,6 +878,7 @@
   "wiz_cololight_title": "Asistente de Cololight",
   "wiz_guideyou": "El $1 lo guiará a través de la configuración. ¡Solo presiona el botón!",
   "wiz_hue_blinkblue": "Deje que el ID $1 se ilumine en azul",
+  "wiz_hue_pos_huearea": "Desde la app Hue (área de entretenimiento)",
   "wiz_hue_identify": "Identificar",
   "wiz_hue_clientkey": "Clave de cliente:",
   "wiz_hue_create_user": "Crear nuevo usuario",

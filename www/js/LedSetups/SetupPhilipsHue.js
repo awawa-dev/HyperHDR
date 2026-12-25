@@ -12,6 +12,7 @@ var groupLights = [];
 var channels = {};
 var entertainmentResources = null;
 var deviceResources = null;
+var hueResourcesReady = Promise.resolve();
 var groupLightsLocations = [];
 var hueType = "philipshue";
 var useV2Api=false;
@@ -183,34 +184,82 @@ function checkHueBridge(cb, hueUser)
 function useGroupId(id)
 {
     if(useV2Api){
-        $('#entertainmentConfigurationId').val(id);
-        channels={};
-        for (const channel of groupIDs[id].channels) {
-            groupLights.push(channel.channel_id+"")
-            // Fetch the device IDs for this channel (used for identify)
-            channels[channel.channel_id+""]=channel;
-            for (var member of channel.members) {
-                var service = member.service;
-                if (service.rtype == "entertainment") {
-                    for (const entertainmentResource of entertainmentResources) {
-                        if(service.rid==entertainmentResource.id){
-                            if(entertainmentResource.owner?.rtype=="device"){
-                                if(channels[channel.channel_id+""].deviceIds){
-                                    channels[channel.channel_id+""].deviceIds.push(entertainmentResource.owner?.rid)
-                                }else{
-                                    channels[channel.channel_id+""].deviceIds=[entertainmentResource.owner?.rid]
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            groupLightsLocations[channel.channel_id+""] = [channel.position.x,channel.position.y,channel.position.z];
-        }
+        // the entertainment and device resources (used for identify and the lamp names) load in the background
+        hueResourcesReady.finally(() => useGroupIdV2(id));
     }else{
         $('#groupId').val(id);
         groupLights = groupIDs[id].lights;
         groupLightsLocations = groupIDs[id].locations;
+        get_hue_lights();
+    }
+}
+
+// The lamp's place in the entertainment area set up in the Hue app: [x, y, z], each -1..1
+// (x: left to right, y: back to front, z: floor to ceiling). null when unknown.
+function getHueAreaLocation(lightid)
+{
+    const loc = groupLightsLocations ? groupLightsLocations[lightid] : null;
+    if (!Array.isArray(loc) || loc.length < 2 || isNaN(Number(loc[0])))
+        return null;
+    return [Number(loc[0]), Number(loc[1]) || 0, Number(loc[2]) || 0];
+}
+
+// Turns a place in the room into an area of the picture: left/right stays left/right and the
+// height becomes the vertical position (ceiling = top of the picture). The depth can't be shown
+// on a flat picture, so it is ignored. Lamps on the same spot get the same area; it can be moved
+// afterwards in the LED layout preview (right click > Move).
+function hueAreaToLedPos(loc, name)
+{
+    // a square on a 16:9 picture: 20% of the height, the same size across
+    const HEIGHT = 0.2;
+    const WIDTH = HEIGHT * 9 / 16;
+    const clamp = (v, size) => Math.min(Math.max(v, 0), 1 - size);
+    const cx = (Math.min(Math.max(loc[0], -1), 1) + 1) / 2;
+    const cy = (1 - Math.min(Math.max(loc[2], -1), 1)) / 2;
+    const hmin = clamp(cx - WIDTH / 2, WIDTH);
+    const vmin = clamp(cy - HEIGHT / 2, HEIGHT);
+    const round = (v) => Math.round(v * 1000) / 1000;
+    return { hmin: round(hmin), hmax: round(hmin + WIDTH), vmin: round(vmin), vmax: round(vmin + HEIGHT), group: 0, name: name };
+}
+
+// Names of the lamps in an entertainment channel, from the bridge's device resources
+function getChannelLampNames(channel)
+{
+    const names = [];
+    for (const deviceId of (channel.deviceIds || []))
+    {
+        const device = (deviceResources || []).find(d => d.id == deviceId);
+        const name = device?.metadata?.name;
+        if (name && names.indexOf(name) == -1)
+            names.push(name);
+    }
+    return names.join(", ");
+}
+
+function useGroupIdV2(id)
+{
+    $('#entertainmentConfigurationId').val(id);
+    channels={};
+    groupLights=[];
+    groupLightsLocations={};
+    for (const source of groupIDs[id].channels) {
+        const key = source.channel_id+"";
+        // a copy, so choosing the area again doesn't add the devices twice
+        const channel = Object.assign({}, source, { deviceIds: [] });
+        groupLights.push(key);
+        channels[key]=channel;
+        // Fetch the device IDs for this channel (used for identify and its name)
+        for (const member of (channel.members || [])) {
+            const service = member.service;
+            if (service?.rtype != "entertainment") continue;
+            for (const entertainmentResource of (entertainmentResources || [])) {
+                if (service.rid==entertainmentResource.id && entertainmentResource.owner?.rtype=="device")
+                    channel.deviceIds.push(entertainmentResource.owner.rid);
+            }
+        }
+        channel.name = getChannelLampNames(channel) || `Channel ${key}`;
+        if (channel.position)
+            groupLightsLocations[key] = [channel.position.x,channel.position.y,channel.position.z];
     }
     get_hue_lights();
 }
@@ -335,7 +384,10 @@ function SaveHueConfig(saveLamps = true)
         if ($('#hue_' + key).val() != "disabled")
         {
             finalLightIds.push(key);
-            var idx_content = assignLightPos(key, $('#hue_' + key).val(), lightIDs[key].name);
+            var selectedPos = $('#hue_' + key).val();
+            var idx_content = (selectedPos == "huearea")
+                ? hueAreaToLedPos(getHueAreaLocation(key), lightIDs[key].name)
+                : assignLightPos(key, selectedPos, lightIDs[key].name);
             hueLedConfig.push(JSON.parse(JSON.stringify(idx_content)));
         }
     }
@@ -589,12 +641,14 @@ function get_hue_groups()
                 if (r != null)
                 {
                     // Also get all entertainment resources and devices. this will be used later to identify a channel
-                    tunnel_hue_get($("#ip").val(), '/clip/v2/resource/entertainment',{'hue-application-key':$("#user").val() }).then(value => {
-                        entertainmentResources=value?.data;
-                    })
-                    tunnel_hue_get($("#ip").val(), '/clip/v2/resource/device',{'hue-application-key':$("#user").val() }).then(value => {
-                        deviceResources=value?.data;
-                    })
+                    hueResourcesReady = Promise.all([
+                        tunnel_hue_get($("#ip").val(), '/clip/v2/resource/entertainment',{'hue-application-key':$("#user").val() }).then(value => {
+                            entertainmentResources=value?.data;
+                        }),
+                        tunnel_hue_get($("#ip").val(), '/clip/v2/resource/device',{'hue-application-key':$("#user").val() }).then(value => {
+                            deviceResources=value?.data;
+                        })
+                    ]);
                     if (r.data.length>0)
                     {
                         $('#wh_topcontainer').toggle(false);
@@ -714,45 +768,33 @@ function get_hue_lights()
                 }
 
                 $('.lidsb').html("");
-                var pos = "";
                 for (var lightid in r)
                 {
+                    var pos = "";
+                    var lightOptionsHere = lightOptions;
                     if (hueType == 'philipshueentertainment')
                     {
                         if (groupLights.indexOf(lightid) == -1) continue;
 
-                        if (groupLightsLocations.hasOwnProperty(lightid))
+                        // where the lamp was placed in the Hue app's entertainment area
+                        if (getHueAreaLocation(lightid) != null)
                         {
-                            lightLocation = groupLightsLocations[lightid];
-                            var x = lightLocation[0];
-                            var y = lightLocation[1];
-                            var z = lightLocation[2];
-                            var xval = (x < 0) ? "left" : "right";
-                            if (z != 1 && x >= -0.25 && x <= 0.25) xval = "";
-                            switch (z)
-                            {
-                                case 1: // top / Ceiling height
-                                    pos = "top" + xval;
-                                    break;
-                                case 0: // middle / TV height
-                                    pos = (xval == "" && y >= 0.75) ? "bottom" : xval + "middle";
-                                    break;
-                                case -1: // bottom / Ground height
-                                    pos = xval + "bottom";
-                                    break;
-                            }
+                            lightOptionsHere = ["huearea"].concat(lightOptions);
+                            pos = "huearea";
                         }
+                        else
+                            pos = "entire";
                     }
                     var options = "";
-                    for (var opt in lightOptions)
+                    for (var opt in lightOptionsHere)
                     {
-                        var val = lightOptions[opt];
-                        var txt = (val != 'entire' && val != 'disabled') ? 'conf_leds_layout_cl_' : 'wiz_ids_';
+                        var val = lightOptionsHere[opt];
+                        var txt = (val == 'huearea') ? 'wiz_hue_pos_' : (val != 'entire' && val != 'disabled') ? 'conf_leds_layout_cl_' : 'wiz_ids_';
                         options += '<option value="' + val + '"';
                         if (pos == val) options += ' selected="selected"';
                         options += '>' + $.i18n(txt + val) + '</option>';
                     }
-                    let descLightVal = (useV2Api) ? `Channel ${lightid}` : r[lightid].name;
+                    let descLightVal = r[lightid].name || `Channel ${lightid}`;
                     let selectLightControl = `<select id="hue_${lightid}" class="hue_sel_watch form-select">${options}</select>`;
                     let ipVal = encodeURI($("#ip").val());
                     let userVal = encodeURI($("#user").val());                  
