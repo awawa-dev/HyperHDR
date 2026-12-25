@@ -891,6 +891,7 @@ DriverNetPhilipsHue::DriverNetPhilipsHue(const QJsonObject& deviceConfig)
 	, _lastId(-1)
 	, _groupStreamState(false)
 	, _sequenceNumber(0)
+	, _driveOtherLights(false)
 {
 }
 
@@ -1080,6 +1081,14 @@ bool DriverNetPhilipsHue::init(QJsonObject deviceConfig)
 	_handshake_timeout_max = _devConfig["handshakeTimeoutMax"].toInt(1000);
 	_maxRetry = _devConfig["maxRetry"].toInt(60);
 	setApiV2(_devConfig["useEntertainmentAPIV2"].toBool(false));
+	_driveOtherLights = _devConfig["driveOtherLights"].toBool(false);
+	_otherLightIds.clear();
+	for (const auto& id : _devConfig["otherLightIds"].toArray())
+	{
+		const QString value = id.toVariant().toString().trimmed();
+		if (!value.isEmpty())
+			_otherLightIds.append(value);
+	}
 
 	if (_blackLevel < 0.f) { _blackLevel = 0.f; }
 	if (_blackLevel > 1.0f) { _blackLevel = 1.0f; }
@@ -1134,7 +1143,42 @@ bool DriverNetPhilipsHue::init(QJsonObject deviceConfig)
 			isInitOK = initLeds(getGroupName(_groupId));
 	}
 
+	if (isInitOK)
+		initOtherLights();
+
 	return isInitOK;
+}
+
+void DriverNetPhilipsHue::initOtherLights()
+{
+	_otherLights.reset();
+
+	if (!_driveOtherLights)
+		return;
+
+	if (!_useHueEntertainmentAPI)
+	{
+		Warning(_log, "Other lights: only available together with the Entertainment API. Without it, add the lights to the light IDs instead.");
+		return;
+	}
+
+	// the v1 id of the entertainment group, so its own lights are left to the stream
+	int groupV1 = _groupId;
+	if (isApiV2())
+	{
+		const QString idV1 = getGroupMapV2().value(_entertainmentConfigurationId)["id_v1"].toString();	// "/groups/200"
+		groupV1 = idV1.section('/', -1).toInt();
+		if (groupV1 <= 0)
+			Warning(_log, "Other lights: could not find which lights belong to the entertainment area, all lights of the bridge will be driven");
+	}
+
+	const bool fullBrightness = _devConfig["otherLightsFullBrightness"].toBool(true);
+	_otherLights = std::make_unique<PhilipsHueOtherLights>(_log, _hostname, _apiPort, _username, _brightnessFactor, fullBrightness);
+	if (_otherLights->discover(groupV1, _otherLightIds) == 0)
+	{
+		Info(_log, "Other lights: no lights to drive");
+		_otherLights.reset();
+	}
 }
 
 bool DriverNetPhilipsHue::openStream()
@@ -1464,6 +1508,9 @@ int DriverNetPhilipsHue::close()
 
 	_isDeviceReady = false;
 
+	if (_otherLights != nullptr)
+		_otherLights->reset();
+
 	return retval;
 }
 
@@ -1658,6 +1705,15 @@ int DriverNetPhilipsHue::writeSingleLightsGeneric(
 	Converter convert)
 {
 	unsigned int idx = 0;
+
+	if (_otherLights != nullptr)
+	{
+		std::vector<ColorXYB> xyb;
+		xyb.reserve(colors.size());
+		for (const auto& c : colors)
+			xyb.push_back(nonLinearRgbToColorXYB(_convertToLinearRgb, convert(c)));
+		_otherLights->update(xyb);
+	}
 
 	if (isApiV2())
 	{
