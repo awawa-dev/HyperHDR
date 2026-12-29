@@ -35,6 +35,7 @@ public:
 	static const QByteArray& AccessControlAllow;
 	// Websocket specific headers
 	static const QByteArray& Upgrade;
+	static const QByteArray& Origin;
 	static const QByteArray& SecWebSocketKey;
 	static const QByteArray& SecWebSocketProtocol;
 	static const QByteArray& SecWebSocketVersion;
