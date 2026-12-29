@@ -175,9 +175,9 @@ void FileServer::onRequestNeedsReply(QtHttpRequest* request, QtHttpReply* reply)
 			path += "/index.html";
 		}
 
-		// get static files
-		QFile file(_baseUrl % "/" % path);
-		if (file.exists())
+		// get static files, but only from the folder of the web page: the path can contain ".."
+		QFile file(QDir::cleanPath(_baseUrl % "/" % path));
+		if (file.fileName().startsWith(QDir::cleanPath(_baseUrl) % "/") && file.exists())
 		{
 			QString mimeName = getMimeName(file.fileName());
 			if (file.open(QFile::ReadOnly)) {
