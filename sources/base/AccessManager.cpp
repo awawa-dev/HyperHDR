@@ -155,8 +155,12 @@ bool AccessManager::isUserTokenAuthorized(const QString& usr, const QString& tok
 
 bool AccessManager::updateUserPassword(const QString& user, const QString& pw, const QString& newPw)
 {
-	if (isUserAuthorized(user, pw))
-		return _authTable->updateUserPassword(user, newPw);
+	if (isUserAuthorized(user, pw) && _authTable->updateUserPassword(user, newPw))
+	{
+		// the login token received with the old password must not be valid any longer
+		_authTable->setUserToken(user);
+		return true;
+	}
 
 	return false;
 }
