@@ -413,11 +413,11 @@ void FlatBuffersServer::handlerImageReceived(int priority, FlatBuffersParser::Fl
 		{
 			requestLUT();
 		}
-		else if (flatImage->width <= 0 || flatImage->height <= 0 ||
+		else if (flatImage->width <= 0 || flatImage->height <= 0 || (flatImage->width % 2) != 0 || (flatImage->height % 2) != 0 ||
 			static_cast<uint64_t>(flatImage->size) != (static_cast<uint64_t>(flatImage->width) * flatImage->height * 3) / 2 ||
 			static_cast<uint64_t>(flatImage->firstPlane.size) != static_cast<uint64_t>(flatImage->width) * flatImage->height)
 		{
-			Error(_log, "The NV12 image data size ({:d}) does not match the width and height ({:d}) or it's empty", flatImage->size, (static_cast<int64_t>(flatImage->width) * flatImage->height * 3) / 2);
+			Error(_log, "The NV12 image data size ({:d}) does not match the width and height ({:d}), it's empty or the dimensions are odd", flatImage->size, (static_cast<int64_t>(flatImage->width) * flatImage->height * 3) / 2);
 		}
 		else if ((flatImage->firstPlane.stride != flatImage->secondPlane.stride) ||
 			(flatImage->firstPlane.stride != 0 && flatImage->firstPlane.stride != flatImage->width))

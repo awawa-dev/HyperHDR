@@ -135,7 +135,8 @@ void FlatBuffersServerConnection::readyRead()
 			}
 
 			_incomingIndex = 0;
-			_incommingBuffer.resize(_incomingSize);
+			// the vectorized NV12 decoder reads 4 pixels at once, so it needs some spare bytes at the end
+			_incommingBuffer.resize(static_cast<size_t>(_incomingSize) + 16);
 		}
 
 		if (_socket != nullptr)
