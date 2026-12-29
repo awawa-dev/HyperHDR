@@ -1,6 +1,7 @@
 #pragma once
 
 #ifndef PCH_ENABLED
+	#include <atomic>
 	#include <QString>
 	#include <QMutex>
 	#include <QJsonObject>
@@ -37,10 +38,11 @@ public:
 	SoundCaptureResult* hasResult(AnimationBaseMusic* effect, uint32_t& lastIndex, bool* newAverage, bool* newSlow, bool* newFast, int* isMulti);
 	virtual void		start() = 0;
 	virtual void		stop() = 0;
+	static uint32_t		getNewHandle();
 
 public slots:
 	QJsonObject getJsonInfo();
-	uint32_t	open();
+	void		open(uint32_t instance);
 	void		close(uint32_t instance);
 	void		settingsChangedHandler(settings::type type, const QJsonDocument& config);
 
@@ -48,8 +50,8 @@ private:
 	QList<QString>		getDevices() const;
 	bool				getActive() const;
 	QString				getSelectedDevice() const;
-	uint32_t            _maxInstance;
 
+	static std::atomic<uint32_t> _maxInstance;
 	static uint32_t	    _noSoundCounter;
 	static bool			_noSoundWarning;
 	static bool			_soundDetectedInfo;
