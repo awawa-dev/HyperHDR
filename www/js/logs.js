@@ -113,10 +113,10 @@ function LogLine(logger,date,logger_name,level_string,debug,msg)
 	if (msg.indexOf(REPORT_TOKEN) == 0)
 	{
 		msg = msg.substring(REPORT_TOKEN.length, msg.length);
-		logger.append(`<code class='${style}'>${msg}</code>\n`);
+		logger.append(`<code class='${style}'>${DOMPurify.sanitize(msg, {ALLOWED_TAGS: ['br']})}</code>\n`);
 	}
 	else
 	{
-		logger.append(`<code class='${style}'>${date.toISOString()} [${logger_name.trim()}] ${debug}${msg}</code>\n`);
+		logger.append(`<code class='${style}'>${date.toISOString()} [${logger_name.trim()}] ${debug}${DOMPurify.sanitize(msg, {ALLOWED_TAGS: ['br']})}</code>\n`);
 	}
 }

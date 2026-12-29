@@ -189,12 +189,12 @@ void FileServer::onRequestNeedsReply(QtHttpRequest* request, QtHttpReply* reply)
 			}
 			else
 			{
-				printErrorToReply(reply, QtHttpReply::Forbidden, "Requested file: " % path);
+				printErrorToReply(reply, QtHttpReply::Forbidden, "Requested file: " % path.toHtmlEscaped());
 			}
 		}
 		else
 		{
-			printErrorToReply(reply, QtHttpReply::NotFound, "Requested file: " % path);
+			printErrorToReply(reply, QtHttpReply::NotFound, "Requested file: " % path.toHtmlEscaped());
 		}
 	}
 	else

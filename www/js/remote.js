@@ -153,10 +153,10 @@ $(document).ready(function()
 		{
 			var origin = prios[i].origin ? prios[i].origin : "System";
 			origin = origin.split("@");
-			var ip = origin[1];
-			origin = origin[0];
+			var ip = DOMPurify.sanitize(origin[1], {ALLOWED_TAGS: []});
+			origin = DOMPurify.sanitize(origin[0], {ALLOWED_TAGS: []});
 
-			var owner = prios[i].owner;
+			var owner = DOMPurify.sanitize(prios[i].owner, {ALLOWED_TAGS: []});
 			var active = prios[i].active;
 			var visible = prios[i].visible;
 			var priority = prios[i].priority;
