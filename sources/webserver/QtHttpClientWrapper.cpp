@@ -193,7 +193,11 @@ void QtHttpClientWrapper::onClientDataReceived()
 						// disabling packet bunching
 						m_sockClient->setSocketOption(QAbstractSocket::LowDelayOption, 1);
 						m_sockClient->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
-						m_websocketClient = new WebSocketClient(m_currentRequest, m_sockClient, m_localConnection, this);
+						// only browsers send the address of the web page: a page from another host must log in like a client from another network
+						const QString origin = QString::fromUtf8(m_currentRequest->getHeader(QtHttpHeader::Origin));
+						const QString host = QString::fromUtf8(m_currentRequest->getHeader(QtHttpHeader::Host));
+						const bool foreignPage = !origin.isEmpty() && QUrl(origin).host() != QUrl("http://" + host).host();
+						m_websocketClient = new WebSocketClient(m_currentRequest, m_sockClient, m_localConnection && !foreignPage, this);
 					}
 
 					break;
