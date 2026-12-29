@@ -340,7 +340,12 @@ void InfiniteProcessing::generateColorspace(
 			printfInfo(is_identity, use_primaries_only, target_red, target_green, target_blue, target_cyan, target_magenta, target_yellow, target_white, target_black);
 		}
 
-		if (is_identity) return;
+		if (is_identity)
+		{
+			// clear the previous calibration
+			_colorCalibrationData.update({}, linalg::identity, CalibrationMode::None);
+			return;
+		}
 
 		mode = CalibrationMode::Matrix;
 		primary_calib_matrix = {
@@ -378,7 +383,12 @@ void InfiniteProcessing::generateColorspace(
 			printfInfo(is_identity, use_primaries_only, target_red, target_green, target_blue, target_cyan, target_magenta, target_yellow, target_white, target_black);
 		}
 
-		if (is_identity) return;
+		if (is_identity)
+		{
+			// clear the previous calibration
+			_colorCalibrationData.update({}, linalg::identity, CalibrationMode::None);
+			return;
+		}
 
 		mode = CalibrationMode::Lut;
 		lut.resize(LUT_DIMENSION * LUT_DIMENSION * LUT_DIMENSION);
