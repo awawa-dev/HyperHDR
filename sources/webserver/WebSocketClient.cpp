@@ -114,6 +114,10 @@ void WebSocketClient::handleWebSocketFrame()
 
 					_onContinuation = !_wsh.fin || isContinuation;
 
+					// only the first frame of a message contains its type
+					if (!isContinuation)
+						_messageOpCode = _wsh.opCode;
+
 					// frame contains text, extract it, append data if this is a continuation
 					if (_wsh.fin && !isContinuation) // one frame
 					{
@@ -125,7 +129,7 @@ void WebSocketClient::handleWebSocketFrame()
 					if (_wsh.fin)
 					{
 						_onContinuation = false;
-						if (_wsh.opCode == OPCODE::TEXT)
+						if (_messageOpCode == OPCODE::TEXT)
 						{
 
 							_hyperAPI->handleMessage(QString(_wsReceiveBuffer));

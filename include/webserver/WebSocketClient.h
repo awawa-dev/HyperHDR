@@ -42,6 +42,7 @@ private:
 
 	bool _onContinuation = false;
 	bool _notEnoughData = false;
+	quint8 _messageOpCode = 0;
 
 	WebSocketHeader _wsh{};
 
