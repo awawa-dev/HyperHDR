@@ -54,6 +54,9 @@ NetworkForwarder::NetworkForwarder()
 
 void NetworkForwarder::startedHandler()
 {
+	if (HyperHdrInstance::isTerminated())
+		return;
+
 	std::shared_ptr<HyperHdrManager> instanceManager;
 	emit GlobalSignals::getInstance()->SignalGetInstanceManager(instanceManager);
 	if (instanceManager == nullptr)

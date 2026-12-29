@@ -58,7 +58,7 @@ public:
 	bool getScanParameters(size_t led, double& hscanBegin, double& hscanEnd, double& vscanBegin, double& vscanEnd) const;
 	unsigned addEffectConfig(unsigned id, int settlingTime_ms = 200, double ledUpdateFrequency_hz = 25.0, bool pause = false);
 
-	static void signalTerminateTriggered();
+	static void signalTerminateTriggered(int exitCode = 0);
 	static bool isTerminated();
 	static int getTotalRunningCount();
 

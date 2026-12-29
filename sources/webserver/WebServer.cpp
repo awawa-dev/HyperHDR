@@ -61,6 +61,11 @@ void WebServer::stop()
 		_server->stop();
 }
 
+void WebServer::onSignalTerminate()
+{
+	stop();
+}
+
 void WebServer::initServer()
 {
 	Info(_log, "Initialize Webserver");

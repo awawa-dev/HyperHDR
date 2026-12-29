@@ -58,7 +58,7 @@ mqtt::mqtt(const QJsonDocument& mqttConfig)
 mqtt::~mqtt()
 {
 	Debug(_log, "Prepare to shutdown");
-	stop();
+	onSignalTerminate();
 	Debug(_log, "MQTT server is closed");
 }
 
@@ -420,6 +420,12 @@ void mqtt::handleSettingsUpdate(settings::type type, const QJsonDocument& config
 	}
 
 	_initialized = true;
+}
+
+void mqtt::onSignalTerminate()
+{
+	handleSignalMqttLastWill(QString(), QStringList());
+	stop();
 }
 
 void mqtt::begin()

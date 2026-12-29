@@ -442,8 +442,7 @@ void SystrayHandler::createSystray()
 		SystrayHandler* sh = qobject_cast<SystrayHandler*>(m->context);
 		if (sh != nullptr)
 		{
-			auto instance = QCoreApplication::instance();
-			QUEUE_CALL_0(instance, quit);
+			HyperHdrInstance::signalTerminateTriggered();
 		}
 	};
 

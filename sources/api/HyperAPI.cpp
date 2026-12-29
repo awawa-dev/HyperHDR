@@ -689,11 +689,9 @@ void HyperAPI::handleLoadDB(const QJsonObject& message, const QString& command, 
 		{
 #ifdef __linux__
 			Info(_log, "Exiting now. If HyperHDR is running as a service, systemd should restart the process.");
-			HyperHdrInstance::signalTerminateTriggered();
-			QTimer::singleShot(0, _instanceManager.get(), []() {QCoreApplication::exit(1); });
+			HyperHdrInstance::signalTerminateTriggered(1);
 #else
 			HyperHdrInstance::signalTerminateTriggered();
-			QTimer::singleShot(0, _instanceManager.get(), []() {QCoreApplication::quit(); });
 #endif
 		}
 		else

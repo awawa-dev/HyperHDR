@@ -19,6 +19,8 @@ class JsonClientConnection : public QObject
 public:
 	JsonClientConnection(QTcpSocket* socket, bool localConnection);
 
+	void forceClose();
+
 signals:
 	void SignalClientConnectionClosed(JsonClientConnection* client);
 

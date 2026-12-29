@@ -34,6 +34,7 @@
 	#include <exception>
 	#include <sstream>	
 #endif
+#include <QCoreApplication>
 #include <QMetaMethod>
 
 #include <HyperhdrConfig.h>
@@ -296,10 +297,16 @@ void HyperHdrInstance::handleSettingsUpdate(settings::type type, const QJsonDocu
 		update();
 }
 
-void HyperHdrInstance::signalTerminateTriggered()
+void HyperHdrInstance::signalTerminateTriggered(int exitCode)
 {
-	_signalTerminate = true;
-	LedDevice::signalTerminateTriggered();
+	if (_signalTerminate.exchange(true))
+		return;
+
+	// The last receiver releases the guard in its own thread, but only the main thread may end the main loop
+	std::shared_ptr<void> guard(nullptr, [exitCode](void*) {
+		QMetaObject::invokeMethod(qApp, [exitCode]() { QCoreApplication::exit(exitCode); }, Qt::QueuedConnection);
+	});
+	emit GlobalSignals::getInstance()->SignalTerminate(guard);
 }
 
 bool HyperHdrInstance::isTerminated()

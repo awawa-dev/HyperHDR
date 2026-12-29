@@ -8,6 +8,7 @@
 
 #include <utils/Logger.h>
 #include <utils/settings.h>
+#include <utils/TerminateInterface.h>
 
 class BonjourServiceRegister;
 class FileServer;
@@ -17,7 +18,7 @@ class NetOrigin;
 class QtHttpRequest;
 class QtHttpReply;
 
-class WebServer : public QObject
+class WebServer : public QObject, public TerminateInterface
 {
 	Q_OBJECT
 
@@ -32,6 +33,7 @@ public:
 
 	void start();
 	void stop();
+	void onSignalTerminate() override;
 
 	static bool	portAvailable(quint16& port, const LoggerName& log);
 

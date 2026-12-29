@@ -1288,7 +1288,7 @@ bool DriverNetPhilipsHue::stopStream()
 	ProviderUdpSSL::closeNetwork();
 
 	int index = 3;
-	while (!setStreamGroupState(false) && --index > 0 && !_signalTerminate)
+	while (!setStreamGroupState(false) && --index > 0 && !isTerminated())
 	{
 		Debug(_log, "Stop entertainment stream. Retrying...");
 		QThread::msleep(500);

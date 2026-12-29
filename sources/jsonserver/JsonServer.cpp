@@ -38,6 +38,16 @@ JsonServer::~JsonServer()
 	qDeleteAll(_openConnections);
 }
 
+void JsonServer::onSignalTerminate()
+{
+	stop();
+
+	// only close the connections: deleting a client can wait for another thread
+	const auto connections = _openConnections;
+	for (JsonClientConnection* connection : connections)
+		connection->forceClose();
+}
+
 void JsonServer::start()
 {
 	if (_server->isListening())
