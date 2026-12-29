@@ -448,7 +448,8 @@ void HyperAPI::handleServerInfoCommand(const QJsonObject& message, const QString
 #endif
 
 			info["hostname"] = QHostInfo::localHostName();
-			info["lastError"] = Logger::getInstance()->getLastError();
+			// the log is available only for the administrator
+			info["lastError"] = (_adminAuthorized) ? Logger::getInstance()->getLastError() : QString();
 
 
 			////////////////
