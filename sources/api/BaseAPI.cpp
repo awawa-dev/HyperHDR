@@ -151,7 +151,7 @@ bool BaseAPI::setHyperhdrInstance(quint8 inst)
 
 bool BaseAPI::startInstance(quint8 index, int tan)
 {
-	bool res;
+	bool res = false;
 
 	SAFE_CALL_3_RET(_instanceManager.get(), startInstance, bool, res, quint8, index, QObject*, this, int, tan);
 
@@ -448,7 +448,7 @@ bool BaseAPI::updateHyperhdrPassword(const QString& password, const QString& new
 {
 	if (!_adminAuthorized)
 		return false;
-	bool res;
+	bool res = false;
 	SAFE_CALL_3_RET(_accessManager.get(), updateUserPassword, bool, res, QString, DEFAULT_CONFIG_USER, QString, password, QString, newPassword);
 	return res;
 }
@@ -521,7 +521,7 @@ bool BaseAPI::getPendingTokenRequests(QVector<AccessManager::AuthDefinition>& ma
 
 bool BaseAPI::isUserTokenAuthorized(const QString& userToken)
 {
-	bool res;
+	bool res = false;
 	SAFE_CALL_2_RET(_accessManager.get(), isUserTokenAuthorized, bool, res, QString, DEFAULT_CONFIG_USER, QString, userToken);
 	if (res)
 	{
@@ -563,7 +563,7 @@ bool BaseAPI::isUserAuthorized(const QString& password)
 
 bool BaseAPI::isUserBlocked()
 {
-	bool res;
+	bool res = false;
 	SAFE_CALL_0_RET(_accessManager.get(), isUserAuthBlocked, bool, res);
 	return res;
 }
