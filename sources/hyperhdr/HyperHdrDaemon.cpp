@@ -498,13 +498,14 @@ void HyperHdrDaemon::createVideoGrabberHelper(QJsonDocument config, QString devi
 	_videoGrabber->moveToThread(_videoGrabberThread);
 	connect(_videoGrabberThread, &QThread::started, _videoGrabber.get(), &GrabberHelper::SignalCreateGrabber);
 	connect(_videoGrabberThread, &QThread::finished, _videoGrabber.get(), &GrabberHelper::deleteLater);
-	connect(_videoGrabber.get(), &GrabberHelper::SignalCreateGrabber, _videoGrabber.get(), [this, videoDetection, config, autoToneMapping, deviceName, rootPath]() {
-		_videoGrabber->linker.release(1);
+	// it runs in the thread of the grabber and must not use _videoGrabber: freeObjects can reset it at the same time
+	connect(_videoGrabber.get(), &GrabberHelper::SignalCreateGrabber, _videoGrabber.get(), [this, grabberHelper = _videoGrabber.get(), videoDetection, config, autoToneMapping, deviceName, rootPath]() {
+		grabberHelper->linker.release(1);
 		auto videoGrabberInstance = new T(deviceName, rootPath);
-		_videoGrabber->setGrabber(videoGrabberInstance);
+		grabberHelper->setGrabber(videoGrabberInstance);
 		connect(videoGrabberInstance, &GrabberWrapper::SignalSetNewComponentStateToAllInstances, _instanceManager.get(), &HyperHdrManager::SignalSetNewComponentStateToAllInstances);
 		connect(videoGrabberInstance, &GrabberWrapper::SignalSaveCalibration, _instanceManager.get(), &HyperHdrManager::saveCalibration);
-		connect(_videoGrabber->thread(), &QThread::finished, videoGrabberInstance, &GrabberWrapper::deleteLater);
+		connect(grabberHelper->thread(), &QThread::finished, videoGrabberInstance, &GrabberWrapper::deleteLater);
 		connect(_instanceManager.get(), &HyperHdrManager::SignalSettingsChanged, videoGrabberInstance, &GrabberWrapper::handleSettingsUpdate);
 		connect(_instanceManager.get(), &HyperHdrManager::SignalInstancePauseChanged, videoGrabberInstance, &T::SignalInstancePauseChanged);
 		#ifdef ENABLE_CEC
@@ -513,7 +514,7 @@ void HyperHdrDaemon::createVideoGrabberHelper(QJsonDocument config, QString devi
 		videoGrabberInstance->GrabberWrapper::handleSettingsUpdate(settings::type::VIDEOGRABBER, config);
 		videoGrabberInstance->GrabberWrapper::handleSettingsUpdate(settings::type::VIDEODETECTION, videoDetection);
 		videoGrabberInstance->GrabberWrapper::handleSettingsUpdate(settings::type::AUTOTONEMAPPING, autoToneMapping);
-		_videoGrabber->linker.release(1);
+		grabberHelper->linker.release(1);
 	});
 
 	connect(GlobalSignals::getInstance(), &GlobalSignals::SignalGetVideoGrabber, this, &HyperHdrDaemon::getVideoGrabber, Qt::DirectConnection);
@@ -535,10 +536,11 @@ void HyperHdrDaemon::createSoftwareGrabberHelper(QJsonDocument config, QString d
 	_systemGrabber->moveToThread(_systemGrabberThread);
 	connect(_systemGrabberThread, &QThread::started, _systemGrabber.get(), &GrabberHelper::SignalCreateGrabber);
 	connect(_systemGrabberThread, &QThread::finished, _systemGrabber.get(), &GrabberHelper::deleteLater);
-	connect(_systemGrabber.get(), &GrabberHelper::SignalCreateGrabber, _systemGrabber.get(), [this, config, deviceName, rootPath]() {
+	// it runs in the thread of the grabber and must not use _systemGrabber: freeObjects can reset it at the same time
+	connect(_systemGrabber.get(), &GrabberHelper::SignalCreateGrabber, _systemGrabber.get(), [this, grabberHelper = _systemGrabber.get(), config, deviceName, rootPath]() {
 		[[maybe_unused]] bool force = false;
 
-		_systemGrabber->linker.release(1);
+		grabberHelper->linker.release(1);
 		SystemWrapper* softwareGrabberInstance = nullptr;
 
 #if defined(ENABLE_AMLOGIC)
@@ -623,13 +625,13 @@ void HyperHdrDaemon::createSoftwareGrabberHelper(QJsonDocument config, QString d
 
 		if (softwareGrabberInstance != nullptr)
 		{
-			_systemGrabber->setGrabber(softwareGrabberInstance);
+			grabberHelper->setGrabber(softwareGrabberInstance);
 
-			connect(_systemGrabber->thread(), &QThread::finished, softwareGrabberInstance, &SystemWrapper::deleteLater);
+			connect(grabberHelper->thread(), &QThread::finished, softwareGrabberInstance, &SystemWrapper::deleteLater);
 			connect(_instanceManager.get(), &HyperHdrManager::SignalSettingsChanged, softwareGrabberInstance, &SystemWrapper::handleSettingsUpdate);
 			softwareGrabberInstance->SystemWrapper::handleSettingsUpdate(settings::type::SYSTEMGRABBER, config);
 		}
-		_systemGrabber->linker.release(1);
+		grabberHelper->linker.release(1);
 	});
 
 	connect(GlobalSignals::getInstance(), &GlobalSignals::SignalGetSystemGrabber, this, &HyperHdrDaemon::getSystemGrabber, Qt::DirectConnection);
