@@ -7,6 +7,7 @@
 #include <image/MemoryBuffer.h>
 #include <utils/Logger.h>
 #include <utils/settings.h>
+#include <utils/TerminateInterface.h>
 #include <image/Image.h>
 #include <utils/Components.h>
 #include <utils/LutLoader.h>
@@ -25,7 +26,7 @@ namespace FlatBuffersParser
 #define HYPERHDR_DOMAIN_SERVER QStringLiteral("hyperhdr-domain")
 #define BASEAPI_FLATBUFFER_USER_LUT_FILE QStringLiteral("BASEAPI_user_lut_file")
 
-class FlatBuffersServer : public QObject, protected LutLoader
+class FlatBuffersServer : public QObject, public TerminateInterface, protected LutLoader
 {
 	Q_OBJECT
 
@@ -36,6 +37,8 @@ class FlatBuffersServer : public QObject, protected LutLoader
 public:
 	FlatBuffersServer(std::shared_ptr<NetOrigin> netOrigin, const QJsonDocument& config, const QString& configurationPath, QObject* parent = nullptr);
 	~FlatBuffersServer() override;
+
+	void onSignalTerminate() override;
 
 signals:
 	void SignalSetNewComponentStateToAllInstances(hyperhdr::Components component, bool enable);

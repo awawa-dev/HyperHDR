@@ -40,7 +40,6 @@
 #include <utils/GlobalSignals.h>
 #include <infinite-color-engine/ColorSpace.h>
 
-std::atomic<bool> LedDevice::_signalTerminate(false);
 
 LedDevice::LedDevice(const QJsonObject& deviceConfig, QObject* parent)
 	: QObject(parent)
@@ -197,7 +196,7 @@ void LedDevice::setupRetry(int interval)
 		_currentRetry = _maxRetry;
 		_retryTimer = new QTimer(this);
 		connect(_retryTimer, &QTimer::timeout, this, [this](){
-				if (_currentRetry > 0 && !_signalTerminate)
+				if (_currentRetry > 0 && !isTerminated())
 				{
 					Warning(_log, "The LED device is not ready... trying to reconnect (try {:d}/{:d}).", (_maxRetry - _currentRetry + 1), _maxRetry);
 					_currentRetry--;
@@ -257,7 +256,7 @@ void LedDevice::pauseRetryTimer(bool mode)
 
 void LedDevice::enable()
 {
-	if (!_signalTerminate)
+	if (!isTerminated())
 	{
 		_pauseRetryTimer = -1;
 		stopRetryTimer();
@@ -560,7 +559,7 @@ int LedDevice::rewriteLEDs()
 
 		auto copy = _lastLedValues;
 
-		if (_signalTerminate)
+		if (isTerminated())
 		{			
 			std::fill(copy->begin(), copy->end(), float3{ 0.0f, 0.0f, 0.0f });
 		}
@@ -579,7 +578,7 @@ int LedDevice::rewriteLEDs()
 		if (!copy->empty())
 			retval = write(copy);
 
-		if (_signalTerminate)
+		if (isTerminated())
 			disableDevice(false);
 
 		_computeStats.frames++;
@@ -723,9 +722,9 @@ void LedDevice::identifyLed(const QJsonObject& params)
 	}
 }
 
-void LedDevice::signalTerminateTriggered()
+bool LedDevice::isTerminated()
 {
-	_signalTerminate = true;
+	return HyperHdrInstance::isTerminated();
 }
 
 void LedDevice::blinking(QJsonObject params)

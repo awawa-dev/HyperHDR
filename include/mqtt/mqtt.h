@@ -17,17 +17,20 @@
 #include <utils/Components.h>
 #include <utils/Logger.h>
 #include <utils/settings.h>
+#include <utils/TerminateInterface.h>
 
 class QAbstractSocket;
 struct NetworkContext;
 
-class mqtt : public QObject
+class mqtt final : public QObject, public TerminateInterface
 {
 	Q_OBJECT
 
 public:
 	explicit mqtt(const QJsonDocument& mqttConfig);
 	~mqtt();
+
+	void onSignalTerminate() override;
 
 public slots:
 	void begin();

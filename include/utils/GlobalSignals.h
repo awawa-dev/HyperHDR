@@ -108,4 +108,6 @@ signals:
 	void SignalMqttPublish(QString topic, QString payload);
 
 	void SignalMqttLastWill(QString id, QStringList pairs);
+
+	void SignalTerminate(std::shared_ptr<void> guard);
 };

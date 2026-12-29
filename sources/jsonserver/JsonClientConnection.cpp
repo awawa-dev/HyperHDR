@@ -56,6 +56,11 @@ qint64 JsonClientConnection::sendMessage(QJsonObject message)
 		return _socket->write(data.data(), data.size());
 }
 
+void JsonClientConnection::forceClose()
+{
+	_socket->close();
+}
+
 void JsonClientConnection::disconnected()
 {
 	emit SignalClientConnectionClosed(this);

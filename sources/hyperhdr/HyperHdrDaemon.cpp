@@ -112,6 +112,7 @@ HyperHdrDaemon::HyperHdrDaemon(const QString& rootPath, QCoreApplication* parent
 	qRegisterMetaType<QMap<quint8, QJsonObject>>("QMap<quint8,QJsonObject>");
 	qRegisterMetaType<std::vector<ColorRgb>>("std::vector<ColorRgb>");
 	qRegisterMetaType<QVector<ColorRgb>>("QVector<ColorRgb>");
+	qRegisterMetaType<std::shared_ptr<void>>("std::shared_ptr<void>");
 
 	// Migrate the settings of all instances, before anything is loaded from the database
 	ConfigUpgrade::run();
@@ -244,6 +245,10 @@ void HyperHdrDaemon::instanceStateChangedHandler(InstanceState state, quint8 /*i
 				_videoGrabber->linker.acquire(1);
 			}
 
+			// the application could be closed while the grabbers were starting
+			if (HyperHdrInstance::isTerminated())
+				return;
+
 			if (_flatProtoBuffersThread != nullptr && !_flatProtoBuffersThread->isRunning())
 			{
 				_flatProtoBuffersThread->start();
@@ -272,11 +277,10 @@ void HyperHdrDaemon::freeObjects()
 {
 	Info(_log, "Cleaning up HyperHdr before quit [preparing]");
 
-	emit GlobalSignals::getInstance()->SignalMqttLastWill(QString(), QStringList());
-
+	// does nothing if the signal has been sent already, only a quit coming from Qt itself skips it
+	HyperHdrInstance::signalTerminateTriggered();
 	disconnect(GlobalSignals::getInstance(), nullptr, nullptr, nullptr);
 	disconnect(_instanceManager.get(), nullptr, nullptr, nullptr);
-	HyperHdrInstance::signalTerminateTriggered();
 
 	Info(_log, "Releasing SmartPointer: CEC [ 1/15]");
 	_wrapperCEC = nullptr;
@@ -330,6 +334,21 @@ void HyperHdrDaemon::freeObjects()
 	Info(_log, "Resources have been freed [finished]");
 }
 
+void HyperHdrDaemon::connectTerminateSignal(QThread* thread, TerminateInterface* service)
+{
+	QObject* object = dynamic_cast<QObject*>(service);
+
+	// connect in the started thread: a signal queued for a thread that never runs would keep the application open
+	connect(thread, &QThread::started, object, [object, service]() {
+		// always queued: a settings import emits the signal inside the code of a service
+		connect(GlobalSignals::getInstance(), &GlobalSignals::SignalTerminate, object, [service]() { service->onSignalTerminate(); }, Qt::QueuedConnection);
+
+		// the signal could be emitted before this connection
+		if (HyperHdrInstance::isTerminated())
+			QMetaObject::invokeMethod(object, [service]() { service->onSignalTerminate(); }, Qt::QueuedConnection);
+	});
+}
+
 void HyperHdrDaemon::startNetworkServices()
 {
 	//////////////////////////////////////////
@@ -344,6 +363,7 @@ void HyperHdrDaemon::startNetworkServices()
 	FlatBuffersServer* _flatBufferServer = new FlatBuffersServer(_netOrigin, getSetting(settings::type::FLATBUFSERVER), _rootPath);
 	_flatBufferServer->moveToThread(_flatProtoThread);
 	flatProtoThreadClients.push_back(_flatBufferServer);
+	connectTerminateSignal(_flatProtoThread, _flatBufferServer);
 	if (_videoGrabber == nullptr)
 	{
 		Warning(_log, "The USB grabber was disabled during build. FlatbufferServer now controlls the HDR state.");
@@ -364,6 +384,7 @@ void HyperHdrDaemon::startNetworkServices()
 	ProtoServer* _protoServer = new ProtoServer(_netOrigin, getSetting(settings::type::PROTOSERVER));
 	_protoServer->moveToThread(_flatProtoThread);
 	flatProtoThreadClients.push_back(_protoServer);
+	connectTerminateSignal(_flatProtoThread, _protoServer);
 	connect(_flatProtoThread, &QThread::started, _protoServer, &ProtoServer::initServer);
 	connect(_flatProtoThread, &QThread::finished, _protoServer, &ProtoServer::deleteLater);
 	connect(_protoServer, &ProtoServer::SignalImportFromProto, _flatBufferServer, &FlatBuffersServer::SignalImportFromProto);
@@ -386,11 +407,13 @@ void HyperHdrDaemon::startNetworkServices()
 	JsonServer* _jsonServer = new JsonServer(_netOrigin, getSetting(settings::type::JSONSERVER));
 	_jsonServer->moveToThread(_netThread);
 	networkThreadClients.push_back(_jsonServer);
+	connectTerminateSignal(_netThread, _jsonServer);
 	connect(_instanceManager.get(), &HyperHdrManager::SignalSettingsChanged, _jsonServer, &JsonServer::handleSettingsUpdate);
 
 	WebServer* _webserver = new WebServer(_netOrigin, getSetting(settings::type::WEBSERVER), false);
 	_webserver->moveToThread(_netThread);
 	networkThreadClients.push_back(_webserver);
+	connectTerminateSignal(_netThread, _webserver);
 	connect(_netThread, &QThread::started, _webserver, &WebServer::initServer);
 	connect(_netThread, &QThread::finished, _webserver, &WebServer::deleteLater);
 	connect(_instanceManager.get(), &HyperHdrManager::SignalSettingsChanged, _webserver, &WebServer::handleSettingsUpdate);
@@ -398,6 +421,7 @@ void HyperHdrDaemon::startNetworkServices()
 	WebServer* _sslWebserver = new WebServer(_netOrigin, getSetting(settings::type::WEBSERVER), true);
 	_sslWebserver->moveToThread(_netThread);
 	networkThreadClients.push_back(_sslWebserver);
+	connectTerminateSignal(_netThread, _sslWebserver);
 	connect(_netThread, &QThread::started, _sslWebserver, &WebServer::initServer);
 	connect(_netThread, &QThread::finished, _sslWebserver, &WebServer::deleteLater);
 	connect(_instanceManager.get(), &HyperHdrManager::SignalSettingsChanged, _sslWebserver, &WebServer::handleSettingsUpdate);
@@ -427,6 +451,7 @@ void HyperHdrDaemon::startNetworkServices()
 	QThread* mqttThread = new QThread();
 	mqtt* _mqtt = new mqtt(getSetting(settings::type::MQTT));
 	_mqtt->moveToThread(mqttThread);
+	connectTerminateSignal(mqttThread, _mqtt);
 	connect(mqttThread, &QThread::started, _mqtt, &mqtt::begin);
 	connect(_instanceManager.get(), &HyperHdrManager::SignalSettingsChanged, _mqtt, &mqtt::handleSettingsUpdate);
 	connect(mqttThread, &QThread::finished, _mqtt, &mqtt::deleteLater);

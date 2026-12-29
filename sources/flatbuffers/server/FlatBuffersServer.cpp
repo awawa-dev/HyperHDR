@@ -267,6 +267,11 @@ void FlatBuffersServer::stopServer()
 	}
 }
 
+void FlatBuffersServer::onSignalTerminate()
+{
+	stopServer();
+}
+
 QString FlatBuffersServer::GetSharedLut()
 {
 #ifdef __APPLE__

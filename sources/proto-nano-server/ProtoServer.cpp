@@ -103,6 +103,11 @@ void ProtoServer::startServer()
 	}
 }
 
+void ProtoServer::onSignalTerminate()
+{
+	stopServer();
+}
+
 void ProtoServer::stopServer()
 {
 	if (_server->isListening())

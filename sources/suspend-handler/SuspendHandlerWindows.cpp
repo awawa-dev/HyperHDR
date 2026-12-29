@@ -35,6 +35,7 @@
 #include <utils/Components.h>
 #include <image/Image.h>
 #include <base/HyperHdrManager.h>
+#include <base/HyperHdrInstance.h>
 #include <windows.h>
 #include <wtsapi32.h>
 #include <systray/Systray.h>
@@ -52,8 +53,7 @@ static void SuspendHandlerQueueHandler(WPARAM wparam)
 {
 	if (wparam == 0)
 	{
-		auto localInstance = QCoreApplication::instance();
-		QUEUE_CALL_0(localInstance, quit);
+		HyperHdrInstance::signalTerminateTriggered();
 	}
 	else if (instance != nullptr)
 	{

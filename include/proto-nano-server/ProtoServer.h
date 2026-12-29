@@ -6,19 +6,22 @@
 
 #include <utils/Logger.h>
 #include <utils/settings.h>
+#include <utils/TerminateInterface.h>
 
 
 class QTcpServer;
 class ProtoNanoClientConnection;
 class NetOrigin;
 
-class ProtoServer : public QObject
+class ProtoServer : public QObject, public TerminateInterface
 {
 	Q_OBJECT
 
 public:
 	ProtoServer(std::shared_ptr<NetOrigin> netOrigin, const QJsonDocument& config, QObject* parent = nullptr);
 	~ProtoServer() override;
+
+	void onSignalTerminate() override;
 
 public slots:
 	void handleSettingsUpdate(settings::type type, const QJsonDocument& config);

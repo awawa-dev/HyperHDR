@@ -114,6 +114,7 @@ class NetOrigin;
 class VideoThread;
 class GrabberHelper;
 class QApplication;
+class TerminateInterface;
 
 #if defined(_WIN32) && defined(ENABLE_POWER_MANAGEMENT)
 	#include <suspend-handler/SuspendHandlerWindows.h>
@@ -155,6 +156,7 @@ public slots:
 
 private:
 	void startNetworkServices();
+	void connectTerminateSignal(QThread* thread, TerminateInterface* service);
 	template<typename T> void createVideoGrabberHelper(QJsonDocument config, QString deviceName, QString rootPath);
 	void createSoftwareGrabberHelper(QJsonDocument config, QString deviceName, QString rootPath);
 

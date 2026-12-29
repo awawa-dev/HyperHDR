@@ -79,6 +79,11 @@ static LRESULT CALLBACK _tray_wnd_proc(HWND hwnd, UINT msg, WPARAM wparam,
 			return false;
 
 		case WM_CLOSE:
+			if (queueHandler != nullptr)
+			{
+				queueHandler(0);
+				return 0;
+			}
 			DestroyWindow(hwnd);
 			hwnd = nullptr;
 			return 0;

@@ -154,8 +154,6 @@ namespace DefaultSignalHandler
 
 			HyperHdrInstance::signalTerminateTriggered();
 
-			QUEUE_CALL_0(qApp, quit);
-
 			// Reset signal handler to default (in case this handler is not capable of stopping)
 			install_default_handler(signum);
 		}

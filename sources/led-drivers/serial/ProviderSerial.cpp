@@ -315,9 +315,9 @@ int ProviderSerial::writeBytes(const qint64 size, const uint8_t* data)
 		}
 	}
 
-	if (_maxRetry > 0 && rc == -1 && !_signalTerminate)
+	if (_maxRetry > 0 && rc == -1 && !isTerminated())
 	{
-		QTimer::singleShot(2000, this, [this]() { if (!_signalTerminate) enable(); });
+		QTimer::singleShot(2000, this, [this]() { if (!isTerminated()) enable(); });
 	}
 
 	return rc;

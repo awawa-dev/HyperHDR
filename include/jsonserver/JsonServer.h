@@ -7,6 +7,7 @@
 #include <utils/Components.h>
 #include <utils/Logger.h>
 #include <utils/settings.h>
+#include <utils/TerminateInterface.h>
 
 class QTcpServer;
 class QTcpSocket;
@@ -15,7 +16,7 @@ class BonjourServiceRegister;
 class NetOrigin;
 class HyperHdrManager;
 
-class JsonServer : public QObject
+class JsonServer : public QObject, public TerminateInterface
 {
 	Q_OBJECT
 
@@ -28,6 +29,7 @@ public:
 	~JsonServer() override;
 
 	uint16_t getPort() const;
+	void onSignalTerminate() override;
 
 private slots:
 	void newConnection();

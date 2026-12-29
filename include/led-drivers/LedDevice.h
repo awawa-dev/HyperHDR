@@ -56,7 +56,7 @@ public:
 	void setInstanceIndex(int instanceIndex);
 
 	static void printLedValues(const std::vector<ColorRgb>& ledValues);
-	static void signalTerminateTriggered();
+	static bool isTerminated();
 
 public slots:
 	virtual void start();
@@ -132,8 +132,6 @@ protected:
 	int		_currentRetry;
 	QString _customInfo;
 	QTimer* _retryTimer;
-
-	static std::atomic<bool> _signalTerminate;
 
 	std::weak_ptr<DiscoveryWrapper> _discoveryWrapper;
 
