@@ -176,8 +176,12 @@ void FileServer::onRequestNeedsReply(QtHttpRequest* request, QtHttpReply* reply)
 		}
 
 		// get static files, but only from the folder of the web page: the path can contain ".."
-		QFile file(QDir::cleanPath(_baseUrl % "/" % path));
-		if (file.fileName().startsWith(QDir::cleanPath(_baseUrl) % "/") && file.exists())
+		QString root = QDir(_baseUrl).absolutePath();
+		if (!root.endsWith("/"))
+			root += "/";
+
+		QFile file(QDir::cleanPath(root % path));
+		if (file.fileName().startsWith(root) && file.exists())
 		{
 			QString mimeName = getMimeName(file.fileName());
 			if (file.open(QFile::ReadOnly)) {
