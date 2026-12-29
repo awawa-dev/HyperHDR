@@ -231,8 +231,9 @@ std::list<QString> LedDevicePhilipsHueBridge::getCiphersuites()
 
 QJsonDocument LedDevicePhilipsHueBridge::getAllBridgeInfos()
 {
+	// a request for all resources can be too slow, because it also contains all scenes
 	if (_apiV2)
-		return get(API_RESOURCE_PATH_V2);
+		return get(QString("%1/%2").arg(API_RESOURCE_PATH_V2).arg(API_GROUPS_V2));
 	else
 		return get(API_ROOT);
 }
@@ -266,7 +267,7 @@ bool LedDevicePhilipsHueBridge::initMaps()
 			{
 				setBridgeConfig(config);
 				setGroupMapV2(doc);
-				setLightsMapV2(doc);
+				setLightsMapV2(get(QString("%1/%2").arg(API_RESOURCE_PATH_V2).arg(API_LIGHT_V2)));
 			}
 
 			isInitOK = !this->isInError();
