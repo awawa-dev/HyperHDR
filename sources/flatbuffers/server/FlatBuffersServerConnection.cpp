@@ -73,11 +73,13 @@ FlatBuffersServerConnection::FlatBuffersServerConnection(QTcpSocket* socket, QLo
 	// connect socket signals
 	if (_socket != nullptr)
 	{
+		_socket->setParent(this);
 		connect(_socket, &QTcpSocket::readyRead, this, &FlatBuffersServerConnection::readyRead);
 		connect(_socket, &QTcpSocket::disconnected, this, &FlatBuffersServerConnection::disconnected);
 	}
 	else if (_domain != nullptr)
 	{
+		_domain->setParent(this);
 		connect(_domain, &QLocalSocket::readyRead, this, &FlatBuffersServerConnection::readyRead);
 		connect(_domain, &QLocalSocket::disconnected, this, &FlatBuffersServerConnection::disconnected);
 	}

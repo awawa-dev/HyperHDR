@@ -190,7 +190,10 @@ void FlatBuffersServer::handlerNewConnection()
 				}
 			}
 			else
+			{
 				socket->close();
+				socket->deleteLater();
+			}
 		}
 	}
 	while (_domain != nullptr && _domain->hasPendingConnections())

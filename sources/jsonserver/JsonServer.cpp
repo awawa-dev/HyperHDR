@@ -106,7 +106,10 @@ void JsonServer::newConnection()
 				connect(connection, &JsonClientConnection::SignalClientConnectionClosed, this, &JsonServer::signalClientConnectionClosedHandler);
 			}
 			else
+			{
 				socket->close();
+				socket->deleteLater();
+			}
 		}
 	}
 }
