@@ -6,6 +6,17 @@
 
 #include <utils/NetOrigin.h>
 
+namespace
+{
+	// the servers listen on QHostAddress::Any, so the address of an IPv4 client is mapped to IPv6: ::ffff:192.168.0.1
+	QHostAddress unmapIPv4(const QHostAddress& address)
+	{
+		bool isIPv4 = false;
+		const quint32 ipv4 = address.toIPv4Address(&isIPv4);
+		return (isIPv4) ? QHostAddress(ipv4) : address;
+	}
+}
+
 NetOrigin::NetOrigin(QObject* parent, const LoggerName& log)
 	: QObject(parent)
 	, _log(log)
@@ -21,19 +32,22 @@ bool NetOrigin::accessAllowed(const QHostAddress& address, const QHostAddress& l
 	if (_internetAccessAllowed)
 		return true;
 
-	if (_ipWhitelist.contains(address)) // v4 and v6
+	if (_ipWhitelist.contains(unmapIPv4(address))) // v4 and v6
 		return true;
 
 	if (!isLocalAddress(address, local))
 	{
-		Warning(_log, "Client connection with IP address '{:s}' has been rejected! It's not whitelisted, access denied.", (address.toString()));
+		Warning(_log, "Client connection with IP address '{:s}' has been rejected! It's not whitelisted, access denied.", (unmapIPv4(address).toString()));
 		return false;
 	}
 	return true;
 }
 
-bool NetOrigin::isLocalAddress(const QHostAddress& address, const QHostAddress& local)
+bool NetOrigin::isLocalAddress(const QHostAddress& clientAddress, const QHostAddress& localAddress)
 {
+	const QHostAddress address = unmapIPv4(clientAddress);
+	const QHostAddress local = unmapIPv4(localAddress);
+
 	if (address.protocol() == QAbstractSocket::IPv4Protocol)
 	{
 		if (!address.isInSubnet(local, 24)) // 255.255.255.xxx; IPv4 0-32
@@ -75,7 +89,7 @@ void NetOrigin::handleSettingsUpdate(settings::type type, const QJsonDocument& c
 				Warning(_log, "The whitelisted IP address '{:s}' isn't valid! Skipped", (entry));
 				continue;
 			}
-			_ipWhitelist << host;
+			_ipWhitelist << unmapIPv4(host);
 		}
 	}
 }
