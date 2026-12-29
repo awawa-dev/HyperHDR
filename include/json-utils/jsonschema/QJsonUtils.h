@@ -315,6 +315,7 @@ private:
 	static void modifyValue(QJsonValue source, QJsonObject& target, QStringList path, const QJsonValue& newValue, QString& property)
 	{
 		QJsonObject obj = source.toObject();
+		bool found = false;
 
 		if (!obj.isEmpty())
 		{
@@ -322,6 +323,14 @@ private:
 			{
 				QString propertyName = i.key();
 				QJsonValue subValue = obj[propertyName];
+
+				// the property from the path is done: leave the others as they are, also when they are empty or have the name of the next part of the path
+				if (found)
+				{
+					target[propertyName] = subValue;
+					continue;
+				}
+				found = !path.isEmpty() && propertyName == path.first();
 
 				if (subValue.isObject())
 				{
