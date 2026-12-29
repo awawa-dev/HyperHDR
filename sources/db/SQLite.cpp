@@ -31,6 +31,7 @@
 #include <QMutexLocker>
 #include <QMutex>
 #include <QByteArray>
+#include <QTemporaryDir>
 
 #include <algorithm>
 #include <utility>
@@ -67,7 +68,12 @@ bool SqlDatabase::open()
 		static QMutex locker;
 		QMutexLocker lockThis(&locker);
 
-		const QString sharedDB = "file:hyperhdr?mode=memory&cache=shared";
+		// the working copy of the database, removed when HyperHDR is closed
+		static QTemporaryDir temporaryDir;
+		if (!temporaryDir.isValid())
+			return false;
+
+		const QString sharedDB = temporaryDir.filePath("hyperhdr.db");
 		const QByteArray& textSharedDB = sharedDB.toUtf8().constData();
 
 		result = sqlite3_open(textSharedDB, &_handle) == SQLITE_OK;
@@ -79,7 +85,7 @@ bool SqlDatabase::open()
 
 			if (sqlite3_open(textSrc.constData(), &handleSrc) == SQLITE_OK)
 			{
-				QByteArray textQuery = QString("VACUUM INTO '%1';").arg(sharedDB).toUtf8();
+				QByteArray textQuery = QString("VACUUM INTO '%1';").arg(QString(sharedDB).replace("'", "''")).toUtf8();
 				sqlite3_exec(handleSrc, textQuery.constData(), nullptr, nullptr, nullptr);
 				sqlite3_close(handleSrc);
 			}
