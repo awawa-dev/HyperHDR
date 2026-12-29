@@ -96,7 +96,7 @@ $(document).ready(function () {
 				var suppressErrorDetectedWarningCheckbox = '<div class="text-end text-muted mt-1 me-3 mb-2">'+$.i18n('dashboard_message_do_not_show_again') + 
 					': <input id="chk_suppressErrorDetectedWarning" class="form-check-input" type="checkbox" onChange="suppressErrorDetectedWarningCheckbox()"> </div>';
 				showNotification('warning', $.i18n('warning_errors_detected_1'), $.i18n('warning_errors_detected_t'),
-					`<div class="text-danger">${window.serverInfo.lastError}</div>`+
+					`<div class="text-danger">${DOMPurify.sanitize(window.serverInfo.lastError, {ALLOWED_TAGS: []})}</div>`+
 					$.i18n('warning_errors_detected_2') +
 					'<a href="#logs" class="ms-1 callout-link" style="cursor:pointer;" onClick="systemLink(event);">' +
 					$.i18n('main_menu_logging_token') + '</a>' +		
@@ -137,7 +137,7 @@ $(document).ready(function () {
 				$('#modal_dialog').modal('hide');
 		}
 
-		showInfoDialog("grantToken", $.i18n('conf_network_tok_grantT'), $.i18n('conf_network_tok_grantMsg') + '<br><span style="font-weight:bold">App: ' + val.comment + '</span><br><span style="font-weight:bold">Code: ' + val.id + '</span>')
+		showInfoDialog("grantToken", $.i18n('conf_network_tok_grantT'), $.i18n('conf_network_tok_grantMsg') + '<br><span style="font-weight:bold">App: ' + DOMPurify.sanitize(val.comment, {ALLOWED_TAGS: []}) + '</span><br><span style="font-weight:bold">Code: ' + DOMPurify.sanitize(val.id, {ALLOWED_TAGS: []}) + '</span>')
 		$("#tok_grant_acc").off().on('click', function () {
 			tokenList.push(val)
 			// forward event, in case we need to rebuild the list now

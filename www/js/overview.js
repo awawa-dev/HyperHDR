@@ -363,9 +363,9 @@ $(document).ready(function ()
 			let portName = (networkSessions[i].port >= 0) ? `:${networkSessions[i].port}` : "";
 
 			networkSessions_html += `<div class="row border-bottom hyperhdr-vcenter" style="min-height:3em;">`+
-										`<div class="col-4 col-md-3 ps-1 ps-md-4 pe-2 pe-md-1">${networkSessions[i].name}</div>`+
-										`<div class="col-4 col-md-4 ps-0 pe-1 pe-md-2">${networkSessions[i].address}${portName}</div>`+
-										`<div class="col-4 col-md-5 ps-0 pe-0 pe-md-1">${networkSessions[i].host}</div>`+
+										`<div class="col-4 col-md-3 ps-1 ps-md-4 pe-2 pe-md-1">${DOMPurify.sanitize(networkSessions[i].name, {ALLOWED_TAGS: []})}</div>`+
+										`<div class="col-4 col-md-4 ps-0 pe-1 pe-md-2">${DOMPurify.sanitize(networkSessions[i].address, {ALLOWED_TAGS: []})}${portName}</div>`+
+										`<div class="col-4 col-md-5 ps-0 pe-0 pe-md-1">${DOMPurify.sanitize(networkSessions[i].host, {ALLOWED_TAGS: []})}</div>`+
 									`</div>`;
 		}
 		$("#device_discovery_container").html(networkSessions_html);
