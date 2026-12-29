@@ -71,6 +71,15 @@ void ProtoNanoClientConnection::readyRead()
 		((_receiveBuffer[2] << 8) & 0x0000FF00) |
 		((_receiveBuffer[3]) & 0x000000FF);
 
+	// 4K RGB image needs about 25MB
+	if (messageSize > 30000000)
+	{
+		Error(_log, "The frame is too large (> 30000000), has {:d} byte", messageSize);
+		_receiveBuffer.clear();
+		forceClose();
+		return;
+	}
+
 	// check if we can read a complete message
 	if ((uint32_t)_receiveBuffer.size() < messageSize + 4)
 	{
@@ -177,7 +186,7 @@ void ProtoNanoClientConnection::handleImageCommand(const proto_ImageRequest& mes
 	}
 
 	// check consistency of the size of the received data
-	if ((int)image.size() != width * height * 3)
+	if (width <= 0 || height <= 0 || image.size() != static_cast<uint64_t>(width) * height * 3)
 	{
 		sendErrorReply("Size of image data does not match with the width and height");
 		Error(_log, "Size of image data does not match with the width and height");
