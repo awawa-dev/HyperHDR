@@ -56,32 +56,14 @@ WebSocketClient::WebSocketClient(
 	_hyperAPI->initialize();
 }
 
-void WebSocketClient::handleBinaryMessage(QByteArray& data)
-{
-	unsigned imgSize = data.size() - 4;
-	unsigned width = ((data.at(2) << 8) & 0xFF00) | (data.at(3) & 0xFF);
-	unsigned height = imgSize / width;
-
-	if (imgSize % width > 0)
-	{
-		Error(_log, "data size is not multiple of width");
-		return;
-	}
-
-	Image<ColorRgb> image;
-	image.resize(width, height);
-
-	memcpy(image.rawMem(), data.data() + 4, imgSize);
-}
-
 void WebSocketClient::handleWebSocketFrame()
 {
 	while (_socket->bytesAvailable())
 	{
 		// we are on no continious reading from socket from call before
-		if (!_notEnoughData)
+		if (!_notEnoughData && !getWsFrameHeader(&_wsh))
 		{
-			getWsFrameHeader(&_wsh);
+			return;
 		}
 
 		if (_socket->bytesAvailable() < (qint64)_wsh.payloadLength)
@@ -147,10 +129,6 @@ void WebSocketClient::handleWebSocketFrame()
 						{
 
 							_hyperAPI->handleMessage(QString(_wsReceiveBuffer));
-						}
-						else
-						{
-							handleBinaryMessage(_wsReceiveBuffer);
 						}
 						_wsReceiveBuffer.clear();
 
@@ -262,8 +240,19 @@ qint64 WebSocketClient::sendMessage(const QJsonObject& obj)
 	return payloadWritten;
 }
 
-void WebSocketClient::getWsFrameHeader(WebSocketHeader* header)
+bool WebSocketClient::getWsFrameHeader(WebSocketHeader* header)
 {
+	// the header can arrive in parts: do not read anything until it is complete
+	const QByteArray start = _socket->peek(2);
+	if (start.size() < 2)
+		return false;
+
+	const uint8_t sizeCode = start.at(1) & BHB1_PAYLOAD;
+	const qint64 headerSize = 2 + ((sizeCode == payload_size_code_16bit) ? 2 : (sizeCode == payload_size_code_64bit) ? 8 : 0) +
+								((start.at(1) & BHB1_MASK) ? 4 : 0);
+	if (_socket->bytesAvailable() < headerSize)
+		return false;
+
 	char fin_rsv_opcode, mask_length;
 	_socket->getChar(&fin_rsv_opcode);
 	_socket->getChar(&mask_length);
@@ -300,6 +289,8 @@ void WebSocketClient::getWsFrameHeader(WebSocketHeader* header)
 	{
 		_socket->read(header->key, 4);
 	}
+
+	return true;
 }
 
 qint64 WebSocketClient::signalCallbackBinaryImageMessageHandler(Image<ColorRgb> image)

@@ -29,9 +29,8 @@ private:
 	LoggerName	_log;
 	HyperAPI*	_hyperAPI;
 
-	void getWsFrameHeader(WebSocketHeader* header);
+	bool getWsFrameHeader(WebSocketHeader* header);
 	void sendClose(int status, QString reason = "");
-	void handleBinaryMessage(QByteArray& data);
 	qint64 sendMessage_Raw(const char* data, quint64 size);
 	qint64 sendMessage_Raw(QByteArray& data);
 	QByteArray makeFrameHeader(quint8 opCode, quint64 payloadLength, bool lastFrame);
