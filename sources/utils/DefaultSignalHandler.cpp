@@ -141,6 +141,10 @@ namespace DefaultSignalHandler
 		case SIGSEGV:
 		case SIGABRT:
 		case SIGFPE:
+			/* The trace needs memory and the logger. If the failure left one of them locked,
+			 * it waits forever: let the system end the process after 3 seconds. */
+			alarm(3);
+
 			print_trace();
 
 			/* Don't catch our own signal */
