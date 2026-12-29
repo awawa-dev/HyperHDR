@@ -87,7 +87,9 @@ Effect::Effect(HyperHdrInstance* hyperhdr, int visiblePriority, int priority, in
 				Error(_log, "Could not cast the object as music effect. The effect definition is incorrect");
 				requestInterruption();
 			}
-			SAFE_CALL_0_RET(_soundCapture.get(), open, uint32_t, _soundHandle);
+			// do not wait for the main thread, because it can be waiting for this instance
+			_soundHandle = SoundCapture::getNewHandle();
+			QUEUE_CALL_1(_soundCapture.get(), open, uint32_t, _soundHandle);
 		}
 	}
 }

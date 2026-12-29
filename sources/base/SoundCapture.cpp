@@ -45,8 +45,15 @@ namespace
 	}
 	int16_t	imgBuffer[SOUNDCAP_N_WAVE * 2] = {};
 	std::mutex soundBufferGuard;
+
+	void resetResult()
+	{
+		std::lock_guard<std::mutex> locker(soundBufferGuard);
+		getResultFFT().ResetData();
+	}
 }
 
+std::atomic<uint32_t> SoundCapture::_maxInstance(0);
 uint32_t	  SoundCapture::_noSoundCounter = 0;
 bool		  SoundCapture::_noSoundWarning = false;
 bool		  SoundCapture::_soundDetectedInfo = false;
@@ -55,8 +62,7 @@ SoundCapture::SoundCapture(const QJsonDocument& effectConfig, QObject* /*parent*
 	_isActive(false),
 	_enable_smoothing(true),
 	_selectedDevice(""),
-	_isRunning(false),
-	_maxInstance(0)
+	_isRunning(false)
 {
 	_logger = "SOUND_GRABBER";
 	settingsChangedHandler(settings::type::SNDEFFECT, effectConfig);
@@ -126,13 +132,15 @@ void SoundCapture::settingsChangedHandler(settings::type type, const QJsonDocume
 	}
 }
 
-uint32_t SoundCapture::open()
+uint32_t SoundCapture::getNewHandle()
 {
-	uint32_t instance = 0;
+	return ++_maxInstance;
+}
 
+void SoundCapture::open(uint32_t instance)
+{
 	try
 	{
-		instance = ++_maxInstance;
 		_instances.append(instance);
 
 		if (!_isRunning)
@@ -143,7 +151,7 @@ uint32_t SoundCapture::open()
 			{
 				Info(_logger, "Sound device is starting");
 
-				getResultFFT().ResetData();
+				resetResult();
 				_noSoundCounter = 0;
 				_noSoundWarning = false;
 				_soundDetectedInfo = false;
@@ -159,8 +167,6 @@ uint32_t SoundCapture::open()
 	{
 		Error(_logger, "Cannot open the sound device");
 	}
-
-	return instance;
 }
 
 void SoundCapture::close(uint32_t instance)
@@ -177,6 +183,8 @@ void SoundCapture::close(uint32_t instance)
 			{
 				Info(_logger, "The sound device stops");
 				stop();
+				// the next effect can start before the device is opened again and must not get the old sound
+				resetResult();
 				Info(_logger, "The sound device has been stopped");
 			}
 		}
