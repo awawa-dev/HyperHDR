@@ -163,7 +163,7 @@ void Logger::storeMessage(const LoggerName& logName, LogLevel level, const char*
 		if (level == Logger::ERRORR)
 			_lastError = QString("%1 [%2] %3").arg(QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss")).arg(logName).arg(logMsg.message);		
 
-		if (_hasConsole || _forceVerbose)
+		if (_hasConsole || _forceVerbose || level == Logger::ERRORR)
 		{
 			QString location, prefix, sufix;
 
