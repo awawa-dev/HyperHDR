@@ -203,7 +203,7 @@ void CallbackAPI::subscribe(QJsonArray subsArr)
 	for (const auto& entry : std::as_const(subsArr))
 	{
 		// config callbacks just if auth is set
-		if ((entry == "settings-update" || entry == "token-update" || entry == "imagestream-start") &&
+		if ((entry == "settings-update" || entry == "token-update" || entry == "live-video") &&
 			!BaseAPI::isAdminAuthorized())
 			continue;
 		// silent failure if a subscribe type is not found
