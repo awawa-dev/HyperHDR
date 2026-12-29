@@ -52,6 +52,14 @@ void JsonClientConnection::readRequest()
 		// try too look up '\n' again
 		bytes = _receiveBuffer.indexOf('\n') + 1;
 	}
+
+	// the rest is an incomplete message
+	if (_receiveBuffer.size() > 30000000)
+	{
+		Error(_log, "The message is too large (> 30000000)");
+		_receiveBuffer.clear();
+		_socket->close();
+	}
 }
 
 qint64 JsonClientConnection::sendMessage(QJsonObject message)

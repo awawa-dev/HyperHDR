@@ -66,6 +66,12 @@ void WebSocketClient::handleWebSocketFrame()
 			return;
 		}
 
+		if (_wsh.payloadLength > 30000000 || _wsReceiveBuffer.size() + _wsh.payloadLength > 30000000)
+		{
+			sendClose(CLOSECODE::BIG_MSG, "the message is too large (> 30000000)");
+			return;
+		}
+
 		if (_socket->bytesAvailable() < (qint64)_wsh.payloadLength)
 		{
 			_notEnoughData = true;
