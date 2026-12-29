@@ -169,7 +169,7 @@ function updateHyperhdrInstanceListing()
 								`<svg xmlns="http://www.w3.org/2000/svg" data-src="svg/button_link.svg" width="16" height="16" fill="currentColor" style="position: relative;top: -2px;"></svg>`+
 							'</div>'+
 							`<div class="flex pe-2">`+
-								`<span class="h-100" style="display: inline-flex; align-items: center;">${hyperHDRs[i].address}:${hyperHDRs[i].port}</span>`+
+								`<span class="h-100" style="display: inline-flex; align-items: center;">${DOMPurify.sanitize(hyperHDRs[i].address, {ALLOWED_TAGS: []})}:${hyperHDRs[i].port}</span>`+
 							'</div>'+
 						'</div>'+
 					'</a></li>';

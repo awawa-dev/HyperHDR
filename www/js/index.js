@@ -296,7 +296,7 @@ $(document).ready(function () {
 			requestRequiresAdminAuth();
 		}
 		else {
-			showInfoDialog("error", "Error", event.reason);
+			showInfoDialog("error", "Error", DOMPurify.sanitize(event.reason, {ALLOWED_TAGS: []}));
 		}
 	});
 
