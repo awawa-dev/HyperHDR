@@ -37,6 +37,15 @@ void JsonClientConnection::readRequest()
 		// remove message data from buffer
 		_receiveBuffer = _receiveBuffer.mid(bytes);
 
+		// only browsers send this HTTP header: a web page must not be able to hide commands in its request
+		if (message.startsWith("Origin:", Qt::CaseInsensitive))
+		{
+			Warning(_log, "Refused a request of the web page '{:s}'", (message.mid(7).trimmed()));
+			_receiveBuffer.clear();
+			_socket->close();
+			return;
+		}
+
 		// handle message
 		_hyperAPI->handleMessage(message);
 
