@@ -571,7 +571,7 @@ bool BaseAPI::isUserBlocked()
 bool BaseAPI::hasHyperhdrDefaultPw()
 {
 	bool res = false;
-	SAFE_CALL_2_RET(_accessManager.get(), isUserAuthorized, bool, res, QString, DEFAULT_CONFIG_USER, QString, DEFAULT_CONFIG_PASSWORD);
+	SAFE_CALL_0_RET(_accessManager.get(), isDefaultPasswordSet, bool, res);
 	return res;
 }
 

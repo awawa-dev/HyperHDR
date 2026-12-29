@@ -119,6 +119,12 @@ bool AccessManager::isUserAuthorized(const QString& user, const QString& pw)
 	return true;
 }
 
+bool AccessManager::isDefaultPasswordSet()
+{
+	// it's not a login, so it must not be counted as a failed attempt
+	return _authTable->isUserAuthorized(DEFAULT_CONFIG_USER, DEFAULT_CONFIG_PASSWORD);
+}
+
 bool AccessManager::isTokenAuthorized(const QString& token)
 {
 	if (isTokenAuthBlocked())
