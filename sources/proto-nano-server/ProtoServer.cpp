@@ -74,7 +74,10 @@ void ProtoServer::newConnection()
 				_openConnections.append(client);
 			}
 			else
+			{
 				socket->close();
+				socket->deleteLater();
+			}
 		}
 	}
 }

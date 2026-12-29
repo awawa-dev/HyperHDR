@@ -99,6 +99,7 @@ void QtHttpClientWrapper::onClientDataReceived()
 					if (version == QtHttpServer::HTTP_VERSION)
 					{
 						m_currentRequest = new QtHttpRequest(this, m_serverHandle);
+						m_currentRequest->setParent(this);
 						m_currentRequest->setClientInfo(m_sockClient->localAddress(), m_sockClient->peerAddress());
 						m_currentRequest->setUrl(QUrl(url));
 						m_currentRequest->setCommand(command);
