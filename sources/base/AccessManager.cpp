@@ -10,8 +10,8 @@
 
 using namespace hyperhdr;
 
-AccessManager::AccessManager(QObject* parent)
-	: QObject(parent)
+AccessManager::AccessManager()
+	: QObject()
 	, _authTable(new AuthTable())
 	, _metaTable(new MetaTable())
 	, _pendingRequests()

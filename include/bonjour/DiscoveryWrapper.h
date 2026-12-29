@@ -45,7 +45,7 @@ private:
 	std::unique_ptr<LedDevice>	_serialDevice;
 
 public:
-	DiscoveryWrapper(QObject* parent = nullptr);
+	DiscoveryWrapper();
 	~DiscoveryWrapper();
 
 public slots:

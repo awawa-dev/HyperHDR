@@ -129,7 +129,7 @@ HyperHdrDaemon::HyperHdrDaemon(const QString& rootPath, QCoreApplication* parent
 	connect(GlobalSignals::getInstance(), &GlobalSignals::SignalGetInstanceManager, this, &HyperHdrDaemon::getInstanceManager, Qt::DirectConnection);
 
 	// Access Manager
-	_accessManager = std::shared_ptr<AccessManager>(new AccessManager(this),
+	_accessManager = std::shared_ptr<AccessManager>(new AccessManager(),
 		[](AccessManager* accessManager) {
 			SMARTPOINTER_MESSAGE("AccessManager");
 			delete accessManager;
@@ -148,7 +148,7 @@ HyperHdrDaemon::HyperHdrDaemon(const QString& rootPath, QCoreApplication* parent
 
 	// Discovery Wrapper
 	#ifdef ENABLE_BONJOUR
-		_discoveryWrapper = std::shared_ptr<DiscoveryWrapper>(new DiscoveryWrapper(this),
+		_discoveryWrapper = std::shared_ptr<DiscoveryWrapper>(new DiscoveryWrapper(),
 		[](DiscoveryWrapper* bonjourBrowserWrapper) {
 			SMARTPOINTER_MESSAGE("DiscoveryWrapper");
 			delete bonjourBrowserWrapper;

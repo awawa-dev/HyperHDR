@@ -38,8 +38,8 @@
 #include <utils/Logger.h>
 #include <utils/GlobalSignals.h>
 
-DiscoveryWrapper::DiscoveryWrapper(QObject* parent)
-	: QObject(parent)
+DiscoveryWrapper::DiscoveryWrapper()
+	: QObject()
 	, _log("NET_DISCOVERY")
 	, _serialDevice(nullptr)
 {
