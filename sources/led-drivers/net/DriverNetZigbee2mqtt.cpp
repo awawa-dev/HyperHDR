@@ -1,3 +1,5 @@
+#include <QTimer>
+
 #include <led-drivers/net/DriverNetZigbee2mqtt.h>
 #include <utils/GlobalSignals.h>
 #include <utils/InternalClock.h>
@@ -84,6 +86,12 @@ bool DriverNetZigbee2mqtt::powerOnOff(bool isOn)
 		{
 			emit GlobalSignals::getInstance()->SignalMqttLastWill(lastWillId, lastWill);
 			connect(GlobalSignals::getInstance(), &GlobalSignals::SignalMqttReceived, this, &DriverNetZigbee2mqtt::handlerSignalMqttReceived, Qt::DirectConnection);
+
+			// the instance can start before the MQTT client is created, then nobody has received the last will: repeat it once
+			QTimer::singleShot(1000, this, [this, lastWillId, lastWill]() {
+				if (_isOn)
+					emit GlobalSignals::getInstance()->SignalMqttLastWill(lastWillId, lastWill);
+			});
 		}
 		else
 		{
