@@ -14,6 +14,7 @@
 #include <unistd.h>
 
 #include <QCoreApplication>
+#include <QSocketNotifier>
 
 namespace DefaultSignalHandler
 {
@@ -34,6 +35,8 @@ namespace DefaultSignalHandler
 		{ SIGINT,  "SIGINT"  },
 		{ SIGPIPE, "SIGPIPE" },
 	};
+
+	int closePipe[2] = { -1, -1 };
 
 	void write_to_stderr(const char* data, size_t size)
 	{
@@ -149,10 +152,10 @@ namespace DefaultSignalHandler
 		case SIGTERM:
 		case SIGPIPE:
 		default:
-			/* If the signal_handler is hit before the event loop is started,
-			 * following call will do nothing. So we queue the call. */
+			/* Only wake up the main loop, it closes the application: the signal can interrupt
+			 * a thread that holds a lock of Qt or allocates memory. */
 
-			HyperHdrInstance::signalTerminateTriggered();
+			[[maybe_unused]] auto res = write(closePipe[1], "", 1);
 
 			// Reset signal handler to default (in case this handler is not capable of stopping)
 			install_default_handler(signum);
@@ -168,6 +171,15 @@ namespace DefaultSignalHandler
 	{
 #ifndef _WIN32
 		LoggerName log("CORE");
+
+		if (pipe(closePipe) == 0)
+		{
+			auto* notifier = new QSocketNotifier(closePipe[0], QSocketNotifier::Read, qApp);
+			QObject::connect(notifier, &QSocketNotifier::activated, notifier, [notifier]() {
+				notifier->setEnabled(false);
+				HyperHdrInstance::signalTerminateTriggered();
+			});
+		}
 
 		struct sigaction action {};
 		sigemptyset(&action.sa_mask);
