@@ -172,8 +172,13 @@ function createLedConfig(haConfig)
     $('.ha_lamps_table_header').append(createTableRowFlex([$.i18n('edt_dev_spec_lightid_title'), $.i18n('wiz_pos'), $.i18n('wiz_identify')], true));
     $('.ha_lamps_rows').html("");
 
+    // the names of the lamps come from the network: the code of the buttons must only refer to them
+    window.wizardConfig = haConfig;
+
     var ledHaIndex = 0;
     haConfig.lamps.forEach((lamp) => {
+        const lampName = DOMPurify.sanitize(lamp.name, {ALLOWED_TAGS: []});
+        const lampRef = `window.wizardConfig.lamps[${ledHaIndex}]`;
         let options = "";
         for (var opt in lightOptions)
         {
@@ -184,20 +189,18 @@ function createLedConfig(haConfig)
         let selectLightControl = `<select id="ha_lamp_pos_${ledHaIndex}" class="hue_sel_watch form-select">${options}</select>`;
         if (haConfig.type == 'home_assistant')
         {       
-            let ipVal = encodeURI(haConfig.homeAssistantHost);
-            let tokenVal = haConfig.longLivedAccessToken;                   
-            let buttonLightLink = `<button class="btn btn-sm btn-primary" onClick=identify_ha_device("${ipVal}","${tokenVal}","${lamp.name}")>${$.i18n('wiz_identify_light', ledHaIndex)}</button>`;
-            $('.ha_lamps_rows').append(createTableRowFlex([lamp.name, selectLightControl, buttonLightLink]));
+            let buttonLightLink = `<button class="btn btn-sm btn-primary" onClick="identify_ha_device(encodeURI(window.wizardConfig.homeAssistantHost), window.wizardConfig.longLivedAccessToken, ${lampRef}.name)">${$.i18n('wiz_identify_light', ledHaIndex)}</button>`;
+            $('.ha_lamps_rows').append(createTableRowFlex([lampName, selectLightControl, buttonLightLink]));
         }
         else if (haConfig.type == 'lifx' || haConfig.type == 'wiz')
         {           
-            let buttonLightLink = `<button class="btn btn-sm btn-primary" onClick="const params = { name: '${lamp.name}', ipAddress: '${lamp.ipAddress}', macAddress: '${lamp.macAddress}' }; requestLedDeviceIdentification('${haConfig.type}', params);">${$.i18n('wiz_identify_light', ledHaIndex)}</button>`;
-            $('.ha_lamps_rows').append(createTableRowFlex([lamp.name, selectLightControl, buttonLightLink]));
+            let buttonLightLink = `<button class="btn btn-sm btn-primary" onClick="const lamp = ${lampRef}; const params = { name: lamp.name, ipAddress: lamp.ipAddress, macAddress: lamp.macAddress }; requestLedDeviceIdentification(window.wizardConfig.type, params);">${$.i18n('wiz_identify_light', ledHaIndex)}</button>`;
+            $('.ha_lamps_rows').append(createTableRowFlex([lampName, selectLightControl, buttonLightLink]));
         }
         else /* ZIGBEE */
         {           
-            let buttonLightLink = `<button class="btn btn-sm btn-primary" onClick="const params = { name: '${lamp.name}', type: '${lamp.colorModel}' }; requestLedDeviceIdentification('${haConfig.type}', params);">${$.i18n('wiz_identify_light', ledHaIndex)}</button>`;
-            $('.ha_lamps_rows').append(createTableRowFlex([lamp.name, selectLightControl, buttonLightLink]));
+            let buttonLightLink = `<button class="btn btn-sm btn-primary" onClick="const lamp = ${lampRef}; const params = { name: lamp.name, type: String(lamp.colorModel) }; requestLedDeviceIdentification(window.wizardConfig.type, params);">${$.i18n('wiz_identify_light', ledHaIndex)}</button>`;
+            $('.ha_lamps_rows').append(createTableRowFlex([lampName, selectLightControl, buttonLightLink]));
         }
         ledHaIndex++;
     });
