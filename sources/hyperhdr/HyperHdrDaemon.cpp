@@ -65,6 +65,7 @@
 #include <ssdp/SSDPHandler.h>
 
 // instance zero default configuration
+#include <base/ConfigUpgrade.h>
 #include <base/InstanceConfig.h>
 
 // AccessManager
@@ -111,6 +112,9 @@ HyperHdrDaemon::HyperHdrDaemon(const QString& rootPath, QCoreApplication* parent
 	qRegisterMetaType<QMap<quint8, QJsonObject>>("QMap<quint8,QJsonObject>");
 	qRegisterMetaType<std::vector<ColorRgb>>("std::vector<ColorRgb>");
 	qRegisterMetaType<QVector<ColorRgb>>("QVector<ColorRgb>");
+
+	// Migrate the settings of all instances, before anything is loaded from the database
+	ConfigUpgrade::run();
 
 	// First load default configuration for other objects
 	_instanceZeroConfig = std::make_unique<InstanceConfig>(true, 0, this);
