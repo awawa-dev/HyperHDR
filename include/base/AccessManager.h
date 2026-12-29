@@ -44,6 +44,7 @@ public slots:
 
 	bool isUserAuthorized(const QString& user, const QString& pw);
 	bool isUserAuthBlocked() const;
+	bool isDefaultPasswordSet();
 	bool isTokenAuthorized(const QString& token);
 	bool isUserTokenAuthorized(const QString& usr, const QString& token);
 
