@@ -72,7 +72,8 @@ void NetOrigin::handleSettingsUpdate(settings::type type, const QJsonDocument& c
 		QMutexLocker locker(&_mutex);
 
 		const QJsonObject& obj = config.object();
-		_internetAccessAllowed = obj["internetAccessAPI"].toBool(false);
+		// when the access is restricted, only the local network and the whitelist are allowed
+		_internetAccessAllowed = obj["internetAccessAPI"].toBool(false) && !obj["restirctedInternetAccessAPI"].toBool(false);
 
 		const QJsonArray& arr = obj["ipWhitelist"].toArray();
 		_ipWhitelist.clear();
