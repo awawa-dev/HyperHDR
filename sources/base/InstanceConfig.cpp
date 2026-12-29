@@ -107,7 +107,6 @@ InstanceConfig::InstanceConfig(bool master, quint8 instanceIndex, QObject* paren
 	QJsonSchemaChecker schemaChecker;
 	schemaChecker.setSchema(_schemaJson);
 	QPair<bool, bool> valid = schemaChecker.validate(dbConfig);
-	bool upgradeNeeded = upgradeDB(dbConfig);
 
 	if (!valid.second)
 	{
@@ -115,20 +114,10 @@ InstanceConfig::InstanceConfig(bool master, quint8 instanceIndex, QObject* paren
 			Error(_log, "Schema Syntax Error: {:s}", (schemaError));
 		throw std::runtime_error("The config schema has invalid syntax. This should never happen! Go fix it!");
 	}
-	if (!valid.first || upgradeNeeded)
+	if (!valid.first)
 	{
-		Info(_log, "Table upgrade required...");
-		if (!_backupMade.exchange(true))
-		{
-			_backupMade = true;
-			Info(_log, "Creating DB backup first.");
-			QString resultFile = _sTable->createLocalBackup();
-			if (!resultFile.isEmpty())
-				Info(_log, "The backup is saved as: {:s}", (resultFile));
-			else
-				Warning(_log, "Could not create a backup");
-		}
-		Info(_log, "Upgrading...");
+		Info(_log, "The settings need to be corrected to match the schema...");
+		createBackupOnce(*_sTable, _log);
 		dbConfig = schemaChecker.getAutoCorrectedConfig(dbConfig);
 
 		for (auto& schemaError : schemaChecker.getMessages())
@@ -142,105 +131,17 @@ InstanceConfig::InstanceConfig(bool master, quint8 instanceIndex, QObject* paren
 	Info(_log, "Settings database initialized");
 }
 
-bool InstanceConfig::upgradeDB(QJsonObject& dbConfig)
+void InstanceConfig::createBackupOnce(SettingsTable& settingsTable, const LoggerName& log)
 {
-	auto generalObject = dbConfig["general"].toObject();
-	int version = generalObject["version"].toInt(-1);
-	int orgVersion = version;
-
-	if (version < 0)
+	if (!_backupMade.exchange(true))
 	{
-		Warning(_log, "Could not read DB version");
-		return false;
+		Info(log, "Creating DB backup first.");
+		QString resultFile = settingsTable.createLocalBackup();
+		if (!resultFile.isEmpty())
+			Info(log, "The backup is saved as: {:s}", (resultFile));
+		else
+			Warning(log, "Could not create a backup");
 	}
-
-	// HyperHDR v20 update
-	if (version < 2)
-	{
-		auto colorObject = dbConfig["color"].toObject();
-		if (colorObject.contains("channelAdjustment"))
-		{
-			QJsonArray adjUpdate = colorObject["channelAdjustment"].toArray(), newArray;
-			for (auto iter = adjUpdate.begin(); iter != adjUpdate.end(); ++iter)
-			{
-				QJsonObject newObject = (iter)->toObject();
-				int threshold = newObject["backlightThreshold"].toInt(0);
-				if (threshold > 1)
-				{
-					newObject["backlightThreshold"] = threshold - 1;
-				}
-				newArray.append(newObject);
-			}
-			colorObject["channelAdjustment"] = newArray;
-			dbConfig["color"] = colorObject;
-			///////////////////////////////////////////////////////////
-			version = 2;
-			Info(_log, "DB has been upgraded to version: {:d}", version);
-		}
-	}
-
-	if (version < 3)
-	{
-		if (_sTable->recordExist("boblightServer"))
-		{
-			_sTable->deleteSettingsRecordString("boblightServer");
-		}
-		version = 3;
-	}
-
-	if (version < 4)
-	{
-		auto deviceObject = dbConfig["device"].toObject();
-		if (deviceObject["type"] == "awa_spi")
-		{
-			deviceObject["type"] = "hyperspi";
-			dbConfig["device"] = deviceObject;
-		}
-		version = 4;
-	}
-
-	if (version < 5)
-	{
-		auto colorObject = dbConfig["color"].toObject();
-		if (colorObject.contains("channelAdjustment"))
-		{
-			QJsonArray adjUpdate = colorObject["channelAdjustment"].toArray(), newArray;
-			for (auto iter = adjUpdate.begin(); iter != adjUpdate.end(); ++iter)
-			{
-				QJsonObject newObject = (iter)->toObject();
-				double threshold = newObject["backlightThreshold"].toDouble(0);
-				if (threshold > 0)
-				{
-					newObject["backlightThreshold"] = 0.0039;
-				}
-				else
-				{
-					newObject["backlightThreshold"] = 0.0;
-				}
-				newArray.append(newObject);
-			}
-			colorObject["channelAdjustment"] = newArray;
-			dbConfig["color"] = colorObject;
-			///////////////////////////////////////////////////////////
-			version = 5;			
-		}
-	}
-
-	if (version < 6)
-	{		
-		if (!generalObject["disableOnLocked"].toBool())
-		{
-			Info(_log, "Enabling disableOnLocked for better compatibility with software grabbers");
-			generalObject["disableOnLocked"] = true;
-		}
-		version = 6;
-		Info(_log, "DB has been upgraded to version: {:d}", version);
-	}
-
-	generalObject["version"] = version;
-	dbConfig["general"] = generalObject;
-
-	return orgVersion != version;
 }
 
 InstanceConfig::~InstanceConfig()
