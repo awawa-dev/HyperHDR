@@ -101,6 +101,10 @@ namespace utils_image
 		Image<ColorRgb> ret;
 		int w, h, comp;
 
+		// a small file can contain a huge picture
+		if (!stbi_info_from_memory(reinterpret_cast<const stbi_uc*>(buffer), static_cast<int>(size), &w, &h, &comp) || static_cast<int64_t>(w) * h > 50000000)
+			return ret;
+
 		unsigned char* image = stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(buffer), static_cast<int>(size), &w, &h, &comp, STBI_rgb);
 
 		if (image != nullptr)

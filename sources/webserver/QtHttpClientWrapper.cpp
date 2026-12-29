@@ -150,6 +150,13 @@ void QtHttpClientWrapper::onClientDataReceived()
 				}
 				else // end of headers
 				{
+					// do not collect a too large request in the memory
+					if (m_currentRequest->getHeader(QtHttpHeader::ContentLength, 0) > 30000000)
+					{
+						closeConnection();
+						return;
+					}
+
 					if (m_currentRequest->getHeader(QtHttpHeader::ContentLength, 0) > 0)
 					{
 						m_parsingStatus = AwaitingContent;
