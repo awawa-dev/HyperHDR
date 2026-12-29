@@ -256,9 +256,20 @@ bool LedDevicePhilipsHueBridge::initMaps()
 		else
 		{
 			setApplicationIdV2();
-			setBridgeConfig(get("/api/config"));
-			setGroupMapV2(doc);
-			setLightsMapV2(doc);
+			QJsonDocument config = get("/api/config");
+
+			if (_hueApplicationId.isEmpty() || config.isEmpty())
+			{
+				setInError("Could not read the bridge details");
+			}
+			else
+			{
+				setBridgeConfig(config);
+				setGroupMapV2(doc);
+				setLightsMapV2(doc);
+			}
+
+			isInitOK = !this->isInError();
 		}
 
 		return isInitOK;
@@ -1497,10 +1508,9 @@ bool DriverNetPhilipsHue::switchOn()
 		}
 		else
 		{
-			if (!_isDeviceInitialised && initMaps())
+			if (!_isDeviceInitialised)
 			{
-				init(_configBackup);
-				_isDeviceInitialised = true;
+				_isDeviceInitialised = init(_configBackup);
 			}
 
 			if (_isDeviceInitialised)
