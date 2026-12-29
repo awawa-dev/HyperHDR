@@ -91,7 +91,7 @@ protected:
 
 private:
 	static inline std::mutex _logLock;
-	bool			_forceVerbose;
+	bool			_forceVerbose = false;
 	QString			_lastError;
 	bool			_hasConsole;
 	LogLevel		_logLevel;
