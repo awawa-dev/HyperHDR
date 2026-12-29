@@ -185,10 +185,9 @@ void InfiniteSmoothing::handleSignalInstanceSettingsChanged(settings::type type,
 			setEnable(obj["enable"].toBool(true));
 		}
 
-		_continuousOutput = obj["continuousOutput"].toBool(true);
 		_antiFlickeringFilter = obj["antiFlickeringFilter"].toBool(true);
 
-		_configurations[SMOOTHING_USER_CONFIG] = std::make_unique<SmoothingConfig>(
+		auto newUserConfig = std::make_unique<SmoothingConfig>(
 			SmoothingConfig{
 			.pause = false,
 			.settlingTime = static_cast<int64_t>(obj["time_ms"].toInt(DEFAUL_SETTLINGTIME)),
@@ -200,6 +199,13 @@ void InfiniteSmoothing::handleSignalInstanceSettingsChanged(settings::type type,
 			.y_limit = static_cast<float>(obj["y_limit"].toDouble())
 			}
 		);
+
+		// critical section: updateLeds reads the configuration in the LED device thread
+		{
+			QMutexLocker locker(&_dataSynchro);
+			_continuousOutput = obj["continuousOutput"].toBool(true);
+			_configurations[SMOOTHING_USER_CONFIG] = std::move(newUserConfig);
+		}
 
 		const auto& cfg = _configurations[SMOOTHING_USER_CONFIG];
 		Info(_log, "Updating user config ({:d}) => type: {:s}, pause: {:s}, settlingTime: {:d}ms, interval: {:d}ms ({:d}Hz)"
@@ -314,6 +320,8 @@ void InfiniteSmoothing::setEnable(bool enable)
 
 unsigned InfiniteSmoothing::addConfig(int settlingTime_ms, double ledUpdateFrequency_hz, bool pause)
 {
+	QMutexLocker locker(&_dataSynchro);
+
 	_configurations.push_back(std::make_unique<SmoothingConfig>(
 		SmoothingConfig{ .pause = pause, .settlingTime = settlingTime_ms, .updateInterval = int64_t(1000.0 / ledUpdateFrequency_hz) }));
 
@@ -326,6 +334,7 @@ unsigned InfiniteSmoothing::addCustomSmoothingConfig(unsigned cfgID, int settlin
 	
 	if (cfgID < static_cast<unsigned>(_configurations.size()))
 	{
+		QMutexLocker locker(&_dataSynchro);
 		_configurations[cfgID] = std::make_unique<SmoothingConfig>(SmoothingConfig{ .pause = pause, .settlingTime = settlingTime_ms, .updateInterval = interval, .type = SmoothingType::Stepper });
 		return cfgID;
 	}
@@ -367,7 +376,11 @@ bool InfiniteSmoothing::selectConfig(unsigned cfgId)
 {
 	bool result = (cfgId < (unsigned)_configurations.size());
 
-	_currentConfigId = (result) ? cfgId : SMOOTHING_USER_CONFIG;
+	// critical section, must be left before clearQueuedColors: the mutex is not recursive
+	{
+		QMutexLocker locker(&_dataSynchro);
+		_currentConfigId = (result) ? cfgId : SMOOTHING_USER_CONFIG;
+	}
 
 	clearQueuedColors(isEnabled(), true);
 
