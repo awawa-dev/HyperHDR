@@ -186,7 +186,7 @@ $(document).ready( function() {
 		{
 			var lastUse = (tokenList[key].last_use) ? tokenList[key].last_use : "-";
 			var btn = '<button id="tok'+tokenList[key].id+'" type="button" class="btn btn-danger">'+$.i18n('general_btn_delete')+'</button>';
-			$('.tktbody').append(createTableRow([tokenList[key].comment, lastUse, btn], false, true));
+			$('.tktbody').append(createTableRow([DOMPurify.sanitize(tokenList[key].comment, {ALLOWED_TAGS: []}), lastUse, btn], false, true));
 			$('#tok'+tokenList[key].id).off().on('click', handleDeleteToken);
 		}
 	}
