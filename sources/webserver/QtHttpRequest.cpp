@@ -30,7 +30,8 @@ void QtHttpRequest::setClientInfo(const QHostAddress& server, const QHostAddress
 
 void QtHttpRequest::addHeader(const QByteArray& header, const QByteArray& value)
 {
-	QByteArray key = header.trimmed();
+	// the names of the headers are case-insensitive
+	QByteArray key = header.trimmed().toLower();
 
 	if (!key.isEmpty())
 	{
@@ -75,12 +76,12 @@ QtHttpRequest::ClientInfo QtHttpRequest::getClientInfo() const
 
 QByteArray QtHttpRequest::getHeader(const QByteArray& header) const &
 {
-	return m_headersHash.value(header, QByteArray());
+	return m_headersHash.value(header.toLower(), QByteArray());
 };
 
 int QtHttpRequest::getHeader(const QByteArray& header, int defValue)
 {
-	const QByteArray& temp = m_headersHash.value(header, QByteArray());
+	const QByteArray& temp = m_headersHash.value(header.toLower(), QByteArray());
 	bool ok = false;
 	int resValue = temp.toInt(&ok);
 
