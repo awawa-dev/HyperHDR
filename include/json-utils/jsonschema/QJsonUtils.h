@@ -393,6 +393,13 @@ private:
 
 							for (QJsonArray::iterator j = array.begin(); j != array.end(); ++j)
 							{
+								// only the element from the path
+								if (!path.isEmpty() && arrayLevel != -1 && (j - array.begin()) != arrayLevel)
+								{
+									json_array.append(*j);
+									continue;
+								}
+
 								if (!path.isEmpty())
 								{
 									QJsonObject arr;
