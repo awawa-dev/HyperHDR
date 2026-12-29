@@ -172,7 +172,7 @@ int FlatBuffersParser::decodeIncomingFlatbuffersFrame(void* builder, const uint8
 			*duration = flatImage->duration();
 
 			const void* rawFlatImage;
-			if ((rawFlatImage = flatImage->data_as_RawImage()) != nullptr)
+			if ((rawFlatImage = flatImage->data_as_RawImage()) != nullptr && flatImage->data_as_RawImage()->data() != nullptr)
 			{
 				const auto* img = static_cast<const hyperhdrnet::RawImage*>(rawFlatImage);
 				const auto& imgD = img->data();
@@ -188,7 +188,8 @@ int FlatBuffersParser::decodeIncomingFlatbuffersFrame(void* builder, const uint8
 				auto reply = hyperhdrnet::CreateReplyDirect(*_builder, nullptr, -1, *priority);
 				_builder->Finish(reply);
 			}
-			else if ((rawFlatImage = flatImage->data_as_NV12Image()) != nullptr)
+			else if ((rawFlatImage = flatImage->data_as_NV12Image()) != nullptr &&
+				flatImage->data_as_NV12Image()->data_y() != nullptr && flatImage->data_as_NV12Image()->data_uv() != nullptr)
 			{
 				const auto* img = static_cast<const hyperhdrnet::NV12Image*>(rawFlatImage);
 				const auto& imgD = img->data_y();
