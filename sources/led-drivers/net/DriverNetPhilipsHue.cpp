@@ -2096,7 +2096,7 @@ QJsonObject DriverNetPhilipsHue::getProperties(const QJsonObject& params)
 
 		// Resolve hostname and port (or use default API port)
 		QStringList addressparts = host.split(':', Qt::SkipEmptyParts);
-		QString apiHost = addressparts[0];
+		QString apiHost = addressparts.value(0);
 		int apiPort;
 
 		if (addressparts.size() > 1)
