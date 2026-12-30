@@ -113,7 +113,7 @@ bool DriverNetNanoleaf::resolveApiEndpoint(const QString& host, QString& apiHost
 		return false;
 
 	const QStringList addressparts = host.split(':', Qt::SkipEmptyParts);
-	apiHost = addressparts[0];
+	apiHost = addressparts.value(0);
 	apiPort = (addressparts.size() > 1) ? addressparts[1].toInt() : API_DEFAULT_PORT;
 	return !apiHost.isEmpty();
 }
