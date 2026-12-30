@@ -82,7 +82,24 @@ void QtHttpClientWrapper::onClientDataReceived()
 	{
 		while (m_sockClient->bytesAvailable())
 		{
-			QByteArray line = m_sockClient->readLine();
+			QByteArray line;
+
+			if (m_parsingStatus == AwaitingContent)
+			{
+				// the content can be longer than announced
+				line = m_sockClient->read(m_currentRequest->getHeader(QtHttpHeader::ContentLength, 0) - m_currentRequest->getRawDataSize());
+			}
+			else if (m_sockClient->canReadLine())
+			{
+				line = m_sockClient->readLine();
+			}
+			else
+			{
+				// wait for the rest of the line
+				if (m_sockClient->bytesAvailable() > 65536)
+					closeConnection();
+				return;
+			}
 
 			switch (m_parsingStatus) // handle parsing steps
 			{
@@ -205,6 +222,8 @@ void QtHttpClientWrapper::onClientDataReceived()
 						const QString host = QString::fromUtf8(m_currentRequest->getHeader(QtHttpHeader::Host));
 						const bool foreignPage = !origin.isEmpty() && QUrl(origin).host() != QUrl("http://" + host).host();
 						m_websocketClient = new WebSocketClient(m_currentRequest, m_sockClient, m_localConnection && !foreignPage, this);
+						// the rest of the data belongs to the WebSocket
+						return;
 					}
 
 					break;
