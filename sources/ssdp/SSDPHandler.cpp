@@ -213,8 +213,8 @@ void SSDPHandler::handleMSearchRequest(const QString& target, const QString& mx,
 	};
 
 	bool ok = false;
-	int maxDelay = mx.toInt(&ok);
-	if (ok)
+	int maxDelay = std::min(mx.toInt(&ok), 5);
+	if (ok && maxDelay > 0)
 	{
 		/* Pick a random delay between 0 and MX seconds */
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
