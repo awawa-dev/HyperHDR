@@ -1,84 +1,111 @@
-- Fix RGB splitting across E1.31 universes (#1585) - v22 🆕
-- Fix smoothing algorithm drift in long-running sessions (#1561) - v22 🆕
-- RGBW with Temporal Dithering - powered by Infinite Color Engine (#1483) - v22beta2 🆕
-   - Temporal Dithering: Improved Precision and Adaptive Stabilization (#1490) - v22beta2 🆕
-   - Add RGBW dithering for legacy RPi PWM & SPI sk6812 driver (#1498) - v22beta2 🆕
-- Switch to Filesystem Hierarchy Standard (FHS) compliant installation on Linux (#1477) - v22beta2 🆕
-- Migrate to standard OS config location if ~/.hyperhdr folder is missing (#1472) - v22beta2 🆕
-- Integrate SignPath for automated Windows code signing (#1479) - v22beta2 🆕
-- Add Philips WiZ support (driver + web wizard) Thanks @user83749 (#1469) - v22beta2 🆕
-- Add aspect ratio detection for Amlogic grabber. Thanks @santievil (#1476) - v22beta2 🆕
-- Fix: Allow capturing non-primary macOS displays (#1530) - v22beta2 🆕
-- Fix remote tab JSON parsing error caused by missing black color in API JSON scheme (#1471) - v22beta2 🆕
-- Implement DDP / Hyperk drivers (#1467) - v22beta2 🆕
-- Prepare support for RP2350 in HyperSerialPico integration (#1521) - v22beta2 🆕
-- Add Ubuntu 26.04 LTS and Fedora 44 (#1491) - v22beta2 🆕
-- Fix build without PCH enabled. Thanks @HiassofT for help (#1497) - v22beta2 🆕
-- Update language files. Thanks @AstaRom (#1445) - v22beta2 🆕
-- More accurate simplified Chinese translation. Thanks @DaBinQwQ (#1520) - v22beta2 🆕
-- Fix: use IANA-compliant HTTP reason phrases. Thanks @joeshull (#1510) - v22beta2 🆕
-- Fix: Initial smoothing surge after period of static video input (#1410) - v22beta2 🆕
-- Fix: Minimum brightness preservation in YUV and Hybrid-Inertia smoothing modes (#1410) - v22beta2 🆕
-- Upgrades old style format logging (with %) to c++20 format in some places (#1410) - v22beta2 🆕
-- Restores custom user RGB order at the start (#1410) - v22beta2 🆕
-- Restores compatibility with Qt5.15 (#1410) - v22beta2 🆕
-- Improved state management of the software grabber during sleep and monitor‑suspend events (#1410) - v22beta2 🆕
+- Fix pack: API stability, shutdown, crashes and memory leaks (#1675) - v24beta1 🆕
+   - Security: administrator rights for the live video, login for foreign web pages, size limits, foreign texts shown as plain text
+   - Fix crashes caused by malformed FlatBuffers, Protobuf, WebSocket and SSDP data
+   - Fix hangs and crashes on exit, memory leaks of closed connections
+   - Fix saving of settings with more than 1000 LEDs, Philips Hue staying off after a late answer of the bridge
+   - Fix lost settings and migrate the configuration of all instances
+- Fix macOS Intel builds (#1672) - v24beta1 🆕
+- Fix a race that could leave an instance stuck at the start. Thanks @bruvv (#1670) - v24beta1 🆕
+- Fix Linux installation with absolute library directories. Thanks @legacynode (#1631) - v24beta1 🆕
+- Add Nanoleaf Essentials and HD lightstrip support. Thanks @Gbast0 (#1608) - v24beta1 🆕
+- Pipewire grabber: limit the frame rate sent by the compositor to the configured one. Thanks @eddie-LA (#1662) - v24beta1 🆕
+- Linux sound capture: better diagnostics, keep manually configured devices selectable. Thanks @bruvv (#1665) - v24beta1 🆕
+- Breaking change: discontinue 32-bit armhf builds (#1664) - v24beta1 🆕
+- Update SQLite to 3.46.1 and link it statically (#1617) - v24beta1 🆕
+- Add Gamescope support to Pipewire grabber (#1624) - v24beta1 🆕
+- Add Lightpack driver (USB HID) and fix a memory leak of closed JSON connections. Thanks @unkie (#1607) - v24beta1 🆕
+- Small grammar fix in the dashboard. Thanks @prcutler (#1630) - v24beta1 🆕
+- Update language files. Thanks @AstaRom (#1629) - v24beta1 🆕
+- Add Robobloq SyncLight driver (USB HID). Thanks @c4ff0e (#1559) - v24beta1 🆕
+- Fix memory leak of closed HTTP connections. Thanks @julzops (#1620) - v24beta1 🆕
+- Support Pipewire RemoteDesktop API for capturing on Wayland. Thanks @maksimkurb (#1566) - v24beta1 🆕
+- Replace qmqtt with coreMQTT (#1615) - v24beta1 🆕
+- libFTDI SPI driver: macOS support, stable device identification and bug fixes. Thanks @nurikk (#1502) - v24beta1 🆕
+- Replace legacy GTK3 libayatana-appindicator with native SNI/DBus tray on Linux (#1613) - v24beta1 🆕
+- Fix Pipewire grabber & refactor DBus handling (#1609) - v24beta1 🆕
+- Replace libCEC with Linux kernel CEC support (#1611) - v24beta1 🆕
+- Add SP616E serial LED controller driver. Thanks @MysticCodolic (#1558) - v24beta1 🆕
+- Fix RGB splitting across E1.31 universes (#1585) - v22
+- Fix smoothing algorithm drift in long-running sessions (#1561) - v22
+- RGBW with Temporal Dithering - powered by Infinite Color Engine (#1483) - v22beta2
+   - Temporal Dithering: Improved Precision and Adaptive Stabilization (#1490) - v22beta2
+   - Add RGBW dithering for legacy RPi PWM & SPI sk6812 driver (#1498) - v22beta2
+- Switch to Filesystem Hierarchy Standard (FHS) compliant installation on Linux (#1477) - v22beta2
+- Migrate to standard OS config location if ~/.hyperhdr folder is missing (#1472) - v22beta2
+- Integrate SignPath for automated Windows code signing (#1479) - v22beta2
+- Add Philips WiZ support (driver + web wizard) Thanks @user83749 (#1469) - v22beta2
+- Add aspect ratio detection for Amlogic grabber. Thanks @santievil (#1476) - v22beta2
+- Fix: Allow capturing non-primary macOS displays (#1530) - v22beta2
+- Fix remote tab JSON parsing error caused by missing black color in API JSON scheme (#1471) - v22beta2
+- Implement DDP / Hyperk drivers (#1467) - v22beta2
+- Prepare support for RP2350 in HyperSerialPico integration (#1521) - v22beta2
+- Add Ubuntu 26.04 LTS and Fedora 44 (#1491) - v22beta2
+- Fix build without PCH enabled. Thanks @HiassofT for help (#1497) - v22beta2
+- Update language files. Thanks @AstaRom (#1445) - v22beta2
+- More accurate simplified Chinese translation. Thanks @DaBinQwQ (#1520) - v22beta2
+- Fix: use IANA-compliant HTTP reason phrases. Thanks @joeshull (#1510) - v22beta2
+- Fix: Initial smoothing surge after period of static video input (#1410) - v22beta2
+- Fix: Minimum brightness preservation in YUV and Hybrid-Inertia smoothing modes (#1410) - v22beta2
+- Upgrades old style format logging (with %) to c++20 format in some places (#1410) - v22beta2
+- Restores custom user RGB order at the start (#1410) - v22beta2
+- Restores compatibility with Qt5.15 (#1410) - v22beta2
+- Improved state management of the software grabber during sleep and monitor‑suspend events (#1410) - v22beta2
   - PipeWire is particularly sensitive to sessions resuming too early after such events and, despite having provided a saved session token, would display a new source select dialog after resume when screen‑lock‑after‑suspend was enabled
-- Set disableOnLocked option enabled by default, because software grabbers for ex. Pipewire wont function properly without it (#1410) - v22beta2 🆕
-- Fix translation resources- v22beta2 🆕
-- Infinite Color Engine: new anti-flickering filter in the smoothing configuration (#1410) - v22beta2 🆕
+- Set disableOnLocked option enabled by default, because software grabbers for ex. Pipewire wont function properly without it (#1410) - v22beta2
+- Fix translation resources- v22beta2
+- Infinite Color Engine: new anti-flickering filter in the smoothing configuration (#1410) - v22beta2
    - Implements an anti-flickering filter that minimizes quantization jitter on 8-bit-per-channel drivers (24-bit RGB). Deep color capable drivers (like Philips Hue using entertainment mode) are bypassed as they don't suffer from LSB oscillation.
-- Improved handshake stability connecting to Philips Hue bridge using OpenSSL 3.2+ (#1410) - v22beta2 🆕
-- Fix: Add missing Qt meta-type registrations (#1456) - v22beta2 🆕
-- Infinite Color Engine - Breaking 24-bit Limits (#1261) - v22beta1 🆕
+- Improved handshake stability connecting to Philips Hue bridge using OpenSSL 3.2+ (#1410) - v22beta2
+- Fix: Add missing Qt meta-type registrations (#1456) - v22beta2
+- Infinite Color Engine - Breaking 24-bit Limits (#1261) - v22beta1
    - Floating-Point Precision: All color computations use high-precision floating-point arithmetic, eliminating cumulative rounding errors for more accurate results
    - Linear sRGB Accuracy: Core color transformations are processed in linear sRGB space, ensuring physically correct and consistent light reproduction
    - Deep-Color Support: Compatible devices, including Philips Hue lamps, LIFX and HD108 LEDs, can take advantage of rendering beyond standard 24-bit RGB color depth.
    - Advanced color smoothing algorithms: inertia-based physics, exponential, and perceptually-uniform YUV/RGB interpolators for more fluid and natural color transitions
    - Start migrating to modern C++20
-   - Add Hybrid RGB Smoothing Interpolator (#1379) - v22beta1 🆕
-   - Add Infinite Color Engine support to file LED driver (#1311) - v22beta1 🆕
-   - Infinite Color Engine: add LIFX support for beyond 24-bit rendering (#1299) - v22beta1 🆕
-   - Infinite Color Engine: fix for YUV & hybrid interpolators (#1302) - v22beta1 🆕
-   - Fix RGBCMYK calibration (#1369) - v22beta1 🆕
-- Significant speedup for YUV/NV12/P010 and related codecs (#1374) - v22beta1 🆕
+   - Add Hybrid RGB Smoothing Interpolator (#1379) - v22beta1
+   - Add Infinite Color Engine support to file LED driver (#1311) - v22beta1
+   - Infinite Color Engine: add LIFX support for beyond 24-bit rendering (#1299) - v22beta1
+   - Infinite Color Engine: fix for YUV & hybrid interpolators (#1302) - v22beta1
+   - Fix RGBCMYK calibration (#1369) - v22beta1
+- Significant speedup for YUV/NV12/P010 and related codecs (#1374) - v22beta1
    - Performance increased up to 46%
    - Compared performance of RPi 5 vs N100 in HyperHDR video decoding benchmark
    - Switched to modern C++20 format style logging   
- - Improved, faster Pipewire + option to disable EGL #1397 - v22beta1 🆕
+ - Improved, faster Pipewire + option to disable EGL #1397 - v22beta1
    - GPU Scaling (EGL/DMA mode) - scales the desktop on the GPU; only the small final texture is sent to the CPU
    - Optional HW acceleration - option to disable EGL in the Pipewire configuration
    - Auto-resume - automatically restarts the grabber if dimensions change or the stream fails
    - EGL texture caching - improves performance by reusing textures
    - MemFD caching - reuses file descriptor memory mappings
-- Philips Hue driver: add option for linear or nonlinear RGB color output (#1401) - v22beta1 🆕
-- Add PWM support for Raspberry Pi 5 GPIO/PIO (#1317) - v22beta1 🆕
+- Philips Hue driver: add option for linear or nonlinear RGB color output (#1401) - v22beta1
+- Add PWM support for Raspberry Pi 5 GPIO/PIO (#1317) - v22beta1
    - Reported necessary kernel LED module changes to the RPi team
-- Full FTDI and libFTDI dynamic runtime support. Thanks @nurikk-sa for help (#1155) - v22beta1 🆕
+- Full FTDI and libFTDI dynamic runtime support. Thanks @nurikk-sa for help (#1155) - v22beta1
    - libFTDI support on Linux/macOS
    - support of manufacturer "ftd2xx.dll" driver on Windows
-- Windows DX grabber: multi-monitor capturing status check & restart - v22beta1 🆕
-- DirectX grabber: support for portrait mode (#1200) - v22beta1 🆕
-- Update language files. Thanks @AstaRom (#1396, #1300, #1288, #1131, #1402, #1403) - v22beta1 🆕
-- Smoothing: restore continuous output control + stricter end detection (#1337) - v22beta1 🆕
-   - Fix rendering w/o continuous output (#1377) - v22beta1 🆕
-- Hide HyperHDR from the macOS Dock (#1345) - v22beta1 🆕
-- Add replacement for libglib2.0-0 (armhf, Y2038 bug) (#1341) - v22beta1 🆕
-- Add QElapsedTimer include to DriverNetLifx.cpp Thanks @arfoll (#1330) - v22beta1 🆕
-- Add just released Ubuntu 25.10 & incoming Fedora 43 (#1304) - v22beta1 🆕
-- Add Windows-2025, macOS-15-intel, Debian Trixie and migrate others (#1296) - v22beta1 🆕
-- Fix for OpenSSL on macOS (needed by HTTPS/TLS) (#1290) - v22beta1 🆕
-- Updated Home Assistant module to enable SSL support. Thanks @josh-blake (#1249) - v22beta1 🆕
-- Don't rely on plutovg CMake script to detect C++11 threads support (#1253) - v22beta1 🆕
-- Migrate ALL installers to Qt 6.8+. Breaking: docker build subsystem (#1203) - v22beta1 🆕
+- Windows DX grabber: multi-monitor capturing status check & restart - v22beta1
+- DirectX grabber: support for portrait mode (#1200) - v22beta1
+- Update language files. Thanks @AstaRom (#1396, #1300, #1288, #1131, #1402, #1403) - v22beta1
+- Smoothing: restore continuous output control + stricter end detection (#1337) - v22beta1
+   - Fix rendering w/o continuous output (#1377) - v22beta1
+- Hide HyperHDR from the macOS Dock (#1345) - v22beta1
+- Add replacement for libglib2.0-0 (armhf, Y2038 bug) (#1341) - v22beta1
+- Add QElapsedTimer include to DriverNetLifx.cpp Thanks @arfoll (#1330) - v22beta1
+- Add just released Ubuntu 25.10 & incoming Fedora 43 (#1304) - v22beta1
+- Add Windows-2025, macOS-15-intel, Debian Trixie and migrate others (#1296) - v22beta1
+- Fix for OpenSSL on macOS (needed by HTTPS/TLS) (#1290) - v22beta1
+- Updated Home Assistant module to enable SSL support. Thanks @josh-blake (#1249) - v22beta1
+- Don't rely on plutovg CMake script to detect C++11 threads support (#1253) - v22beta1
+- Migrate ALL installers to Qt 6.8+. Breaking: docker build subsystem (#1203) - v22beta1
    - reduced size of HyperHDR's installers
-- Remove min/max limits to allow using only a very small part of the screen capture as input area. Thanks @markusressel (#1175) - v22beta1 🆕
-- Update CMake configuration to add support for additional system libraries. Thanks @hatch01 (#1158) - v22beta1 🆕
-- Add USE_SYSTEM_SDBUS_CPP_LIBS option (#1140) - v22beta1 🆕
-- Update LunaSVG to v3.1.0 (#1139) - v22beta1 🆕
-- Fix ENABLE_PIPEWIRE_EGL=OFF build (#1138) - v22beta1 🆕
-- Amlogic grabber restore & refactor. Thanks @santievil (#1119) - v22beta1 🆕
-- Fix Dutch translations. Thanks @dijkstrar (#1122) - v22beta1 🆕
+- Remove min/max limits to allow using only a very small part of the screen capture as input area. Thanks @markusressel (#1175) - v22beta1
+- Update CMake configuration to add support for additional system libraries. Thanks @hatch01 (#1158) - v22beta1
+- Add USE_SYSTEM_SDBUS_CPP_LIBS option (#1140) - v22beta1
+- Update LunaSVG to v3.1.0 (#1139) - v22beta1
+- Fix ENABLE_PIPEWIRE_EGL=OFF build (#1138) - v22beta1
+- Amlogic grabber restore & refactor. Thanks @santievil (#1119) - v22beta1
+- Fix Dutch translations. Thanks @dijkstrar (#1122) - v22beta1
 - Fix: armv6l packages overwrote aarch64 packages because they had the same name (#1082) - v21
 - Flatbuffers: search for user LUTs also in bin dir - v21
 - Remove support for old 50MB LUT. Use ZSTD instead - v21
