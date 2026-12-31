@@ -260,8 +260,9 @@ void InfiniteColorEngineRgbw::renderSpatial(const std::vector<float3>& infiniteC
 
 		state.lastInput = input255;
 
-		const bool turn = (sameFrame && !state.frozen) || ((phase + frameCounter) % (sameInput ? PATTERN : STILL_TURNS) == 0);
-		state.frozen = !followColor(input255, sameInput, sameFrame, state, interval, fastSpeed, slowSpeed) && (state.frozen || turn);
+		const bool settled = (sameFrame || (sameInput && !state.frozen));
+		const bool turn = (settled && !state.frozen) || ((phase + frameCounter) % (sameInput ? PATTERN : STILL_TURNS) == 0);
+		state.frozen = !followColor(input255, sameInput, settled, state, interval, fastSpeed, slowSpeed) && (state.frozen || turn);
 
 		if (!state.frozen)
 		{
@@ -284,7 +285,7 @@ void InfiniteColorEngineRgbw::renderSpatial(const std::vector<float3>& infiniteC
 	std::swap(errors, nextErrors);
 }
 
-bool InfiniteColorEngineRgbw::followColor(const float3& input255, const bool sameInput, const bool sameFrame, LEDState& state, const float interval, const float fastSpeed, const float slowSpeed) const
+bool InfiniteColorEngineRgbw::followColor(const float3& input255, const bool sameInput, const bool settled, LEDState& state, const float interval, const float fastSpeed, const float slowSpeed) const
 {
 	if (state.fast.x < 0.0f)
 	{
@@ -326,12 +327,12 @@ bool InfiniteColorEngineRgbw::followColor(const float3& input255, const bool sam
 	const bool stands = (!changes && linalg::maxelem(linalg::abs(input255 - state.fast) - fullBand * STANDING_LIMIT) < 0.0f);
 	state.standing = (stands) ? state.standing + interval : 0.0f;
 
-	if (sameFrame)
+	if (settled)
 	{
 		state.fast = state.slow = input255;
 	}
 
-	if (sameFrame || state.standing >= STANDING_TIME_MS)
+	if (settled || state.standing >= STANDING_TIME_MS)
 	{
 		state.rendered = input255;
 		state.moving = 0.0f;
