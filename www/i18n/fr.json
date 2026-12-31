@@ -1017,6 +1017,8 @@
   "conf_grabber_dx11_intro": "Choisissez un écran par son nom pour garder le même après une veille ou un redémarrage.",
   "conf_grabber_dx11_monitor": "Écran",
   "conf_grabber_dx11_multi": "Multi-moniteur",
+  "conf_grabber_dx11_dynamic": "Dynamique",
+  "conf_grabber_dx11_modes": "Le mode automatique utilise l’écran principal de Windows. Le mode dynamique suit le pointeur de la souris.",
   "conf_grabber_dx11_confirm": "Vérifiez l’écran sélectionné et enregistrez pour le mémoriser.",
   "conf_grabber_dx11_unavailable": "Écran enregistré (indisponible)",
   "conf_leds_layout_cl_groupX": "Groupe horizontal",

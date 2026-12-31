@@ -1017,6 +1017,8 @@
   "conf_grabber_dx11_intro": "Choose a monitor by name to keep capturing the same screen after sleep or restart.",
   "conf_grabber_dx11_monitor": "Monitor",
   "conf_grabber_dx11_multi": "Multi-monitor",
+  "conf_grabber_dx11_dynamic": "Dynamic",
+  "conf_grabber_dx11_modes": "Automatic uses the Windows primary display. Dynamic follows the mouse pointer.",
   "conf_grabber_dx11_confirm": "Check the selected monitor and save to remember it.",
   "conf_grabber_dx11_unavailable": "Saved monitor (unavailable)",
   "conf_leds_layout_cl_groupX": "Group horizontal",

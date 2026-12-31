@@ -145,6 +145,8 @@ private:
 	QTimer*					_retryTimer;
 	QTimer*					_monitorTimer;
 	QString					_monitorPath;
+	QString					_primaryId;
+	QString					_pendingSource;
 	bool					_multiMonitor;
 
 	bool					_dxRestartNow;

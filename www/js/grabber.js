@@ -627,6 +627,12 @@ $(document).ready( function(){
 
 		if (dx11)
 		{
+			if (grabber.dynamicMode)
+			{
+				device.enum.push("dynamic");
+				device.options.enum_titles.push("conf_grabber_dx11_dynamic");
+			}
+
 			// Only offer physical selections. Numbered DXGI outputs can be reassigned by Windows.
 			const monitors = Object.values(grabber.monitors || {}).map(monitor => ({
 				id: monitor.id,
@@ -722,6 +728,8 @@ $(document).ready( function(){
 		else
 		{
 			let hint = $.i18n('conf_grabber_dx11_intro');
+			if (grabber.dynamicMode)
+				hint = $.i18n('conf_grabber_dx11_modes') + " " + hint;
 			if (legacyMonitor)
 				hint += " " + $.i18n('conf_grabber_dx11_confirm');
 			createHint("intro", hint, "editor_container_system_device");

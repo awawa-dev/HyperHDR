@@ -52,5 +52,6 @@ QJsonObject DxWrapper::getJsonInfo()
 	for (auto it = monitors.cbegin(); it != monitors.cend(); ++it)
 		choices.insert(it->device, QJsonObject{ { "id", it.key() }, { "name", it->name } });
 	info["monitors"] = choices;
+	info["dynamicMode"] = true;
 	return info;
 }
