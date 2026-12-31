@@ -92,9 +92,14 @@ public:
 
 	~DxGrabber();
 
+	void getDevices();
+
 	void setHdrToneMappingEnabled(int mode) override;
 
 	void setCropping(unsigned cropLeft, unsigned cropRight, unsigned cropTop, unsigned cropBottom) override;
+
+signals:
+	void SignalMonitorName(const QString& name);
 
 public slots:
 
@@ -118,15 +123,13 @@ private:
 
 	void captureFrame(DisplayHandle& display);
 
+	void checkMonitor();
+
 	int captureFrame(DisplayHandle& display, Image<ColorRgb>& image);
 
 	QString GetSharedLut();
 
-	void enumerateDevices(bool silent);
-
 	void loadLutFile(PixelFormat color = PixelFormat::NO_CHANGE, bool silent = false);
-
-	void getDevices();
 
 	bool init() override;
 
@@ -140,6 +143,8 @@ private:
 	QString					_configurationPath;
 	QTimer*					_timer;
 	QTimer*					_retryTimer;
+	QTimer*					_monitorTimer;
+	QString					_monitorPath;
 	bool					_multiMonitor;
 
 	bool					_dxRestartNow;
