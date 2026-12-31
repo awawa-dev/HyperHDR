@@ -57,8 +57,11 @@ bool DriverSpiHyperSPI::init(QJsonObject deviceConfig)
 		_ice_white_temperatur.x = deviceConfig["ice_white_temperatur_red"].toDouble(1.0);
 		_ice_white_temperatur.y = deviceConfig["ice_white_temperatur_green"].toDouble(1.0);
 		_ice_white_temperatur.z = deviceConfig["ice_white_temperatur_blue"].toDouble(1.0);
+		const bool classicDithering = (deviceConfig["ice_rgbw_dithering"].toString("classic") == "classic");
+		_infiniteColorEngineRgbw.setDithering((classicDithering) ? InfiniteColorEngineRgbw::Dithering::Classic : InfiniteColorEngineRgbw::Dithering::Spatial);
 		Debug(_log, "Infinite Color Engine RGBW is: {:s}, white channel temp for the white LED: {:s}, white mixer threshold: {:f}, white LED intensity: {:f}",
 			((_enable_ice_rgbw) ? "enabled" : "disabled"), ColorSpaceMath::vecToString(_ice_white_temperatur), _ice_white_mixer_threshold, _ice_white_led_intensity);
+		Debug(_log, "Infinite Color Engine RGBW dithering: {:s}", (classicDithering) ? "classic" : "spatial");
 
 		_white_channel_calibration = deviceConfig["white_channel_calibration"].toBool(false);
 		_white_channel_limit = qMin(qRound(deviceConfig["white_channel_limit"].toDouble(1) * 255.0 / 100.0), 255);

@@ -103,6 +103,23 @@
 			},
 			"propertyOrder" : 8
 		},
+		"ice_rgbw_dithering": {
+			"type": "string",
+			"title":"edt_ice_rgbw_dithering",
+			"required" : true,
+			"enum" : ["spatial", "classic"],
+			"default" : "classic",
+			"options": {
+				"enum_titles": [
+					"edt_ice_rgbw_dithering_spatial",
+					"edt_ice_rgbw_dithering_classic"
+				],
+				"dependencies": {
+					"enable_ice_rgbw": true
+				}
+			},
+			"propertyOrder" : 9
+		},
 		"rgbw": {
 			"type": "boolean",
 			"format": "checkbox",
@@ -113,7 +130,7 @@
 					"enable_ice_rgbw": false
 				}
 			},
-			"propertyOrder" : 9
+			"propertyOrder" : 10
 		},
 		"white_algorithm": {
 			"type": "string",
@@ -149,14 +166,14 @@
 					"rgbw": true
 				}
 			},
-			"propertyOrder": 10
+			"propertyOrder": 11
 		},
 		"brightnessMax": {
 			"type": "boolean",
 			"title":"hyperkBrightnessOverride",
 			"format": "checkbox",
 			"default" : true,
-			"propertyOrder" : 11
+			"propertyOrder" : 12
 		},		
 		"brightnessMaxLevel":
 		{
@@ -173,14 +190,14 @@
 				}
 			},
 			"required" : true,
-			"propertyOrder" : 12
+			"propertyOrder" : 13
 		},
 		"restoreOriginalState": {
 			"type": "boolean",
 			"format": "checkbox",
 			"title":"edt_dev_spec_restoreOriginalState_title",
 			"default" : false,
-			"propertyOrder" : 13
+			"propertyOrder" : 14
 		},
 		"maxRetry":
 		{
@@ -192,7 +209,7 @@
 			"maximum" : 300,
 			"default" : 60,
 			"required" : true,
-			"propertyOrder" : 14
+			"propertyOrder" : 15
 		},
 		"white_channel_limit": {
 			"type": "number",
@@ -209,7 +226,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 15
+			"propertyOrder" : 16
 		},
 		"white_channel_red": {
 			"type": "integer",
@@ -225,7 +242,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 16
+			"propertyOrder" : 17
 		},
 		"white_channel_green": {
 			"type": "integer",
@@ -241,7 +258,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 17
+			"propertyOrder" : 18
 		},
 		"white_channel_blue": {
 			"type": "integer",
@@ -257,7 +274,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 18
+			"propertyOrder" : 19
 		}
 	},
 	"additionalProperties": true

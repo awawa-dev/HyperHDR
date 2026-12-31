@@ -1315,5 +1315,8 @@
   "edt_ice_white_temperatur_r": "ICE vittemperatur röd",
   "edt_ice_white_temperatur_g": "ICE vittemperatur grön",
   "edt_ice_white_temperatur_b": "ICE vittemperatur blå",
+  "edt_ice_rgbw_dithering": "ICE RGBW-dithering",
+  "edt_ice_rgbw_dithering_spatial": "Rumslig (med närliggande lysdioder)",
+  "edt_ice_rgbw_dithering_classic": "Klassisk (varje lysdiod för sig)",
   "edt_prevent_pixel_data_splitting_across_universes": "Förhindra att pixlar delas upp mellan universum"
 }

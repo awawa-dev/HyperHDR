@@ -1315,5 +1315,8 @@
   "edt_ice_white_temperatur_r": "ICE wit-temperatuur rood",
   "edt_ice_white_temperatur_g": "ICE wit-temperatuur groen",
   "edt_ice_white_temperatur_b": "ICE wit-temperatuur blauw",
+  "edt_ice_rgbw_dithering": "ICE RGBW-dithering",
+  "edt_ice_rgbw_dithering_spatial": "Ruimtelijk (met naburige leds)",
+  "edt_ice_rgbw_dithering_classic": "Klassiek (elke led afzonderlijk)",
   "edt_prevent_pixel_data_splitting_across_universes": "Voorkom dat pixels over universes worden gesplitst"
 }
