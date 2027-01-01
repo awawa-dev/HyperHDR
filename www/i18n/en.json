@@ -878,6 +878,7 @@
   "wiz_cololight_title": "Cololight Wizard",
   "wiz_guideyou": "The $1 will guide you through the settings. Just press the button!",
   "wiz_hue_blinkblue": "Let ID $1 light up blue",
+  "wiz_hue_pos_huearea": "From the Hue app (entertainment area)",
   "wiz_hue_identify": "Identify",
   "wiz_hue_clientkey": "Clientkey:",
   "wiz_hue_create_user": "Create new User",
