@@ -13,7 +13,9 @@
 #include <led-drivers/LedDevice.h>
 #include "ProviderRestApi.h"
 #include "ProviderUdpSSL.h"
+#include "PhilipsHueOtherLights.h"
 #include <linalg.h>
+#include <memory>
 
 using ColorXYB = linalg::vec<float, 3>;
 
@@ -256,6 +258,12 @@ private:
 	bool		_groupStreamState;
 	QJsonObject _configBackup;
 	uint8_t		_sequenceNumber;
+
+	// lights of the bridge outside the entertainment area, driven through the REST API
+	bool		_driveOtherLights;
+	QStringList	_otherLightIds;
+	std::unique_ptr<PhilipsHueOtherLights> _otherLights;
+	void		initOtherLights();
 
 	static bool isRegistered;
 };
