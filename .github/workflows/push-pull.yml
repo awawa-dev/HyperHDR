@@ -499,7 +499,7 @@ jobs:
           merge-multiple: true          
 
       - name: Create draft release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.1.1
         with:
           name: HyperHDR ${{ env.VERSION }}
           tag_name: ${{ env.TAG }}
