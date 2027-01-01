@@ -34,14 +34,10 @@ void hyperhdr::THREAD_REMOVER(QString message, QThread* parentThread, QObject* c
 	{
 		if (client != nullptr)
 		{
-			QObject* lastCall = new QObject();
-			lastCall->moveToThread(parentThread);
 			QObject::connect(parentThread, &QThread::finished, client, &QObject::deleteLater);
-			QObject::connect(parentThread, &QThread::finished, lastCall, &QObject::deleteLater);
-			QMetaObject::invokeMethod(lastCall, [parentThread]() { parentThread->quit(); }, Qt::QueuedConnection);
+			QMetaObject::invokeMethod(client, []() {}, Qt::BlockingQueuedConnection);
 		}
-		else
-			parentThread->quit();
+		parentThread->quit();
 		parentThread->wait();
 	}
 	else if (client != nullptr)
