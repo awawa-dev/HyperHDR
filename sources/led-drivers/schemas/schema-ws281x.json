@@ -177,6 +177,23 @@
 				}
 			},
 			"propertyOrder" : 13
+		},
+		"ice_rgbw_dithering": {
+			"type": "string",
+			"title":"edt_ice_rgbw_dithering",
+			"required" : true,
+			"enum" : ["spatial", "classic"],
+			"default" : "classic",
+			"options": {
+				"enum_titles": [
+					"edt_ice_rgbw_dithering_spatial",
+					"edt_ice_rgbw_dithering_classic"
+				],
+				"dependencies": {
+					"enable_ice_rgbw": true
+				}
+			},
+			"propertyOrder" : 14
 		}
 	},
 	"additionalProperties": true

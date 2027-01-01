@@ -143,6 +143,23 @@
 			},
 			"propertyOrder" : 11
 		},
+		"ice_rgbw_dithering": {
+			"type": "string",
+			"title":"edt_ice_rgbw_dithering",
+			"required" : true,
+			"enum" : ["spatial", "classic"],
+			"default" : "classic",
+			"options": {
+				"enum_titles": [
+					"edt_ice_rgbw_dithering_spatial",
+					"edt_ice_rgbw_dithering_classic"
+				],
+				"dependencies": {
+					"enable_ice_rgbw": true
+				}
+			},
+			"propertyOrder" : 12
+		},
 		"white_channel_calibration": {
 			"type": "boolean",
 			"format": "checkbox",
@@ -155,7 +172,7 @@
 					"enable_ice_rgbw": false
 				}
 			},
-			"propertyOrder" : 12
+			"propertyOrder" : 13
 		},
 		"white_channel_limit": {
 			"type": "number",
@@ -172,7 +189,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 13
+			"propertyOrder" : 14
 		},
 		"white_channel_red": {
 			"type": "integer",
@@ -188,7 +205,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 14
+			"propertyOrder" : 15
 		},
 		"white_channel_green": {
 			"type": "integer",
@@ -204,7 +221,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 15
+			"propertyOrder" : 16
 		},
 		"white_channel_blue": {
 			"type": "integer",
@@ -220,7 +237,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 16
+			"propertyOrder" : 17
 		},
 		"delayAfterConnect": {
 			"type": "integer",
@@ -233,7 +250,7 @@
 					"awa_mode": false
 				}
 			},
-			"propertyOrder" : 17
+			"propertyOrder" : 18
 		},
 		"lightberry_apa102_mode": {
 			"type": "boolean",
@@ -246,7 +263,7 @@
 					"awa_mode": false
 				}
 			},
-			"propertyOrder" : 18
+			"propertyOrder" : 19
 		},
 		"maxRetry":
 		{
@@ -258,7 +275,7 @@
 			"maximum" : 120,
 			"default" : 0,
 			"required" : true,
-			"propertyOrder" : 19
+			"propertyOrder" : 20
 		}
 	},
 	"additionalProperties": true

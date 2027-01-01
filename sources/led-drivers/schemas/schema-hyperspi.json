@@ -105,6 +105,23 @@
 			},
 			"propertyOrder" : 8
 		},
+		"ice_rgbw_dithering": {
+			"type": "string",
+			"title":"edt_ice_rgbw_dithering",
+			"required" : true,
+			"enum" : ["spatial", "classic"],
+			"default" : "classic",
+			"options": {
+				"enum_titles": [
+					"edt_ice_rgbw_dithering_spatial",
+					"edt_ice_rgbw_dithering_classic"
+				],
+				"dependencies": {
+					"enable_ice_rgbw": true
+				}
+			},
+			"propertyOrder" : 9
+		},
 		"white_channel_calibration": {
 			"type": "boolean",
 			"format": "checkbox",
@@ -116,7 +133,7 @@
 					"enable_ice_rgbw": false
 				}
 			},
-			"propertyOrder" : 9
+			"propertyOrder" : 10
 		},
 		"white_channel_limit": {
 			"type": "number",
@@ -133,7 +150,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 10
+			"propertyOrder" : 11
 		},
 		"white_channel_red": {
 			"type": "integer",
@@ -149,7 +166,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 11
+			"propertyOrder" : 12
 		},
 		"white_channel_green": {
 			"type": "integer",
@@ -165,7 +182,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 12
+			"propertyOrder" : 13
 		},
 		"white_channel_blue": {
 			"type": "integer",
@@ -181,7 +198,7 @@
 					"white_channel_calibration": true
 				}
 			},
-			"propertyOrder" : 13
+			"propertyOrder" : 14
 		},
 		"spitype": {
 			"type": "string",
@@ -192,14 +209,14 @@
 			},
 			"default" : "esp8266",
 			"required" : true,
-			"propertyOrder" : 14
+			"propertyOrder" : 15
 		},
 		"invert": {
 			"type": "boolean",
 			"format": "checkbox",
 			"title":"edt_dev_spec_invert_title",
 			"default": false,
-			"propertyOrder" : 15
+			"propertyOrder" : 16
 		}
 	},
 	"additionalProperties": true

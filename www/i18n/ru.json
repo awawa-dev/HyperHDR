@@ -1315,5 +1315,8 @@
   "edt_ice_white_temperatur_r": "Цветовая температура ICE – красный",
   "edt_ice_white_temperatur_g": "Цветовая температура ICE – зеленый",
   "edt_ice_white_temperatur_b": "Цветовая температура ICE – синий",
+  "edt_ice_rgbw_dithering": "Дизеринг RGBW ICE",
+  "edt_ice_rgbw_dithering_spatial": "Пространственный (с соседними)",
+  "edt_ice_rgbw_dithering_classic": "Классический (каждый отдельно)",
   "edt_prevent_pixel_data_splitting_across_universes": "Предотвратить разделение пикселей между вселенными"
 }

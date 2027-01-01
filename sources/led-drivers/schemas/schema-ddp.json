@@ -103,6 +103,23 @@
 			},
 			"propertyOrder" : 8
 		},
+		"ice_rgbw_dithering": {
+			"type": "string",
+			"title":"edt_ice_rgbw_dithering",
+			"required" : true,
+			"enum" : ["spatial", "classic"],
+			"default" : "classic",
+			"options": {
+				"enum_titles": [
+					"edt_ice_rgbw_dithering_spatial",
+					"edt_ice_rgbw_dithering_classic"
+				],
+				"dependencies": {
+					"enable_ice_rgbw": true
+				}
+			},
+			"propertyOrder" : 9
+		},
 		"rgbw": {
 			"type": "boolean",
 			"format": "checkbox",
@@ -113,7 +130,7 @@
 					"enable_ice_rgbw": false
 				}
 			},
-			"propertyOrder" : 9
+			"propertyOrder" : 10
 		},
 		"white_algorithm": {
 			"type": "string",
@@ -149,7 +166,7 @@
 					"rgbw": true
 				}
 			},
-			"propertyOrder": 10
+			"propertyOrder": 11
 		},
 		"white_channel_limit": {
 			"type": "number",
@@ -166,7 +183,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 11
+			"propertyOrder" : 12
 		},
 		"white_channel_red": {
 			"type": "integer",
@@ -182,7 +199,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 12
+			"propertyOrder" : 13
 		},
 		"white_channel_green": {
 			"type": "integer",
@@ -198,7 +215,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 13
+			"propertyOrder" : 14
 		},
 		"white_channel_blue": {
 			"type": "integer",
@@ -214,7 +231,7 @@
 					"white_algorithm": "hyperserial_custom"
 				}
 			},
-			"propertyOrder" : 14
+			"propertyOrder" : 15
 		}
 	},
 	"additionalProperties": true

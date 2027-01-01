@@ -1,3 +1,4 @@
+- Add spatial RGBW dithering to the Infinite Color Engine (#1679) - v24beta1 🆕
 - Fix pack: API stability, shutdown, crashes and memory leaks (#1675) - v24beta1 🆕
    - Security: administrator rights for the live video, login for foreign web pages, size limits, foreign texts shown as plain text
    - Fix crashes caused by malformed FlatBuffers, Protobuf, WebSocket and SSDP data

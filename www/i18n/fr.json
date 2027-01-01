@@ -1315,5 +1315,8 @@
   "edt_ice_white_temperatur_r": "Température de blanc ICE – rouge",
   "edt_ice_white_temperatur_g": "Température de blanc ICE – vert",
   "edt_ice_white_temperatur_b": "Température de blanc ICE – bleu",
+  "edt_ice_rgbw_dithering": "Tramage RGBW ICE",
+  "edt_ice_rgbw_dithering_spatial": "Spatial (avec les LED voisines)",
+  "edt_ice_rgbw_dithering_classic": "Classique (chaque LED séparément)",
   "edt_prevent_pixel_data_splitting_across_universes": "Empêcher la scission de pixels entre les univers"
 }
