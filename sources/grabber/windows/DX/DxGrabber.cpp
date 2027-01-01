@@ -48,6 +48,7 @@
 #include <QCoreApplication>
 
 #include <grabber/windows/DX/DxGrabber.h>
+#include <grabber/windows/DX/DxMonitor.h>
 #include <grabber/windows/DX/VertexShaderHyperHDR.h>
 #include <grabber/windows/DX/PixelShaderHyperHDR.h>
 
@@ -58,11 +59,59 @@
 #define CHECK(hr) SUCCEEDED(hr)
 #define CLEAR(x) memset(&(x), 0, sizeof(x))
 
+namespace
+{
+	enum class Selection { Output, Monitor, Primary, Pointer };
+
+	Selection selectionFor(const QString& device)
+	{
+		if (device.compare(Grabber::AUTO_SETTING, Qt::CaseInsensitive) == 0)
+			return Selection::Primary;
+		if (device == QStringLiteral("dynamic"))
+			return Selection::Pointer;
+		return DxMonitor::isMonitor(device) ? Selection::Monitor : Selection::Output;
+	}
+
+	QString desktopSource(Selection selection)
+	{
+		// The Windows primary monitor contains the virtual desktop origin (0, 0).
+		POINT point{};
+		if (selection == Selection::Pointer && !GetCursorPos(&point))
+			return {};
+
+		const HMONITOR monitor = MonitorFromPoint(point, MONITOR_DEFAULTTONULL);
+		MONITORINFOEXW info{};
+		info.cbSize = sizeof(info);
+		if (!monitor || !GetMonitorInfoW(monitor, &info))
+			return {};
+		if (selection == Selection::Primary && !(info.dwFlags & MONITORINFOF_PRIMARY))
+			return {};
+		return QString::fromWCharArray(info.szDevice);
+	}
+
+	QString outputForSource(const QStringList& devices, const QString& source)
+	{
+		for (const auto& device : devices)
+			if (device.section('|', 0, 0) == source)
+				return device;
+		return {};
+	}
+
+	QString monitorIdForOutput(const DxMonitor::Monitors& monitors, const QString& output)
+	{
+		for (auto it = monitors.cbegin(); it != monitors.cend(); ++it)
+			if (it->device == output)
+				return it.key();
+		return {};
+	}
+}
+
 DxGrabber::DxGrabber(const QString& device, const QString& configurationPath)
 	: Grabber(configurationPath, "DX11_SYSTEM:" + device.left(14))
 	, _configurationPath(configurationPath)
 	, _timer(new QTimer(this))
 	, _retryTimer(new QTimer(this))
+	, _monitorTimer(new QTimer(this))
 	, _multiMonitor(false)
 
 	, _dxRestartNow(false)
@@ -75,8 +124,7 @@ DxGrabber::DxGrabber(const QString& device, const QString& configurationPath)
 	_retryTimer->setSingleShot(true);
 	connect(_retryTimer, &QTimer::timeout, this, &DxGrabber::restart);
 
-	// Refresh devices
-	getDevices();
+	connect(_monitorTimer, &QTimer::timeout, this, &DxGrabber::checkMonitor);
 }
 
 QString DxGrabber::GetSharedLut()
@@ -157,42 +205,96 @@ void DxGrabber::restart()
 	}
 }
 
+void DxGrabber::checkMonitor()
+{
+	const auto selection = selectionFor(_deviceName);
+	QString source;
+	if (selection == Selection::Monitor)
+	{
+		// A display can be reassigned without a suspend event or DXGI_ERROR_ACCESS_LOST.
+		// A replacement on the same connector may even reuse the interface path.
+		getDevices();
+		const auto current = DxMonitor::enumerate(getVideoDevices()).value(_deviceName);
+		if (current.device == _actualDeviceName && current.path == _monitorPath)
+			return;
+		Info(_log, "Monitor attachment changed. Resolving the saved monitor again.");
+	}
+	else if (selection == Selection::Primary)
+	{
+		// A late-waking primary can replace the temporary primary without a DXGI error.
+		source = desktopSource(selection);
+		if (source.isEmpty())
+			return;
+		getDevices();
+		const auto devices = getVideoDevices();
+		const auto output = outputForSource(devices, source);
+		if (output.isEmpty())
+			return;
+		if (output == _actualDeviceName)
+		{
+			// A reused output may hide a replacement. Missing metadata alone is not a change.
+			const auto monitors = DxMonitor::enumerate(devices);
+			const auto id = monitorIdForOutput(monitors, output);
+			const auto path = id.isEmpty() ? DxMonitor::interfacePath(output) : monitors.value(id).path;
+			if ((id.isEmpty() || id == _primaryId) && (path.isEmpty() || path == _monitorPath))
+				return;
+		}
+	}
+	else if (selection == Selection::Pointer)
+	{
+		source = desktopSource(selection);
+		if (source.isEmpty() || source == _actualDeviceName.section('|', 0, 0))
+		{
+			_pendingSource.clear();
+			return;
+		}
+		// Require two consecutive samples on the same monitor to ignore brief border crossings.
+		if (_pendingSource != source)
+		{
+			_pendingSource = source;
+			return;
+		}
+	}
+	else
+		return;
+
+	uninit();
+	// stop() clears pending samples. Forward the confirmed output to init().
+	_pendingSource = source;
+	start();
+}
+
 bool DxGrabber::init()
 {
 	Debug(_log, "init");
 
-
 	if (!_initialized)
 	{
-		QString foundDevice = "";
-		bool    autoDiscovery = (QString::compare(_deviceName, Grabber::AUTO_SETTING, Qt::CaseInsensitive) == 0);
+		getDevices();
+		QString foundDevice = _deviceName;
+		const auto selection = selectionFor(_deviceName);
+		const bool physical = selection == Selection::Monitor;
 
-		enumerateDevices(true);
-
-
-		if (!autoDiscovery && !_deviceProperties.contains(_deviceName))
+		if (selection == Selection::Primary || selection == Selection::Pointer)
 		{
-			_retryTimer->setInterval(5000);
-			_retryTimer->start();
-			Error(_log, "User selected '{:s}' device is currently not available and the 'auto' discovery is disabled. Retry in {:.1f} sec...", (_deviceName), _retryTimer->interval()/1000.0);
-			return false;
+			const QString source = _pendingSource.isEmpty() ? desktopSource(selection) : _pendingSource;
+			_pendingSource.clear();
+			foundDevice = outputForSource(getVideoDevices(), source);
+		}
+		else if (physical)
+		{
+			// Never rewrite the saved preference or fall back to a reused DISPLAY number.
+			const auto monitor = DxMonitor::enumerate(getVideoDevices()).value(_deviceName);
+			foundDevice = monitor.device;
+			_monitorPath = monitor.path;
+			if (!foundDevice.isEmpty())
+				Debug(_log, "Monitor '{:s}' resolved to '{:s}'", monitor.name, foundDevice);
 		}
 
-		if (autoDiscovery)
+		if (!_deviceProperties.contains(foundDevice))
 		{
-			Debug(_log, "Forcing auto discovery device");
-			if (!_deviceProperties.isEmpty())
-			{
-				foundDevice = _deviceProperties.firstKey();
-				Debug(_log, "Auto discovery set to {:s}", (foundDevice));
-			}
-		}
-		else
-			foundDevice = _deviceName;
-
-		if (foundDevice.isNull() || foundDevice.isEmpty() || !_deviceProperties.contains(foundDevice))
-		{
-			Error(_log, "Could not find any capture device");
+			_retryTimer->start(5000);
+			Error(_log, "Capture device '{:s}' unavailable. Retrying in 5 seconds.", _deviceName);
 			return false;
 		}
 
@@ -201,10 +303,40 @@ bool DxGrabber::init()
 		Info(_log, "Starting DX grabber. Selected: '{:s}' max width: {:d} ({:d}) @ {:d} fps", (foundDevice), _width, _height, _fps);
 		Info(_log, "*************************************************************************************************");
 
-		if (initDirectX(foundDevice))
+		bool ready = initDirectX(foundDevice);
+		QString label = _multiMonitor ? MULTI_MONITOR : QStringLiteral("DirectX 11");
+		if (ready && !_multiMonitor)
 		{
+			// The topology may have changed between DXGI enumeration and DuplicateOutput1.
+			const auto monitors = DxMonitor::enumerate(getVideoDevices());
+			const auto id = monitorIdForOutput(monitors, foundDevice);
+			const auto current = monitors.value(id);
+			if ((physical && (id != _deviceName || current.path != _monitorPath)) ||
+				(selection == Selection::Primary && desktopSource(selection) != foundDevice.section('|', 0, 0)))
+			{
+				Warning(_log, "Monitor changed during DX11 initialization. Retrying.");
+				ready = false;
+			}
+			if (selection == Selection::Primary)
+			{
+				_primaryId = id;
+				_monitorPath = id.isEmpty() ? DxMonitor::interfacePath(foundDevice) : current.path;
+			}
+			if (!current.name.isEmpty())
+				label = current.name;
+		}
+		if (ready)
+		{
+			_retryTimer->stop();
+			_actualDeviceName = foundDevice;
+			emit SignalMonitorName(label);
 			connect(this, &Grabber::SignalNewCapturedFrame, this, &DxGrabber::cacheHandler, Qt::UniqueConnection);
 			_initialized = true;
+		}
+		else if (selection != Selection::Output)
+		{
+			uninit();
+			_retryTimer->start(5000);
 		}
 	}
 
@@ -214,43 +346,44 @@ bool DxGrabber::init()
 
 void DxGrabber::getDevices()
 {
-	enumerateDevices(false);
-}
-
-void DxGrabber::enumerateDevices(bool /*silent*/)
-{
 	IDXGIFactory1* pFactory = NULL;
 
 	_deviceProperties.clear();
 
-	if (FAILED(CreateDXGIFactory1(__uuidof(IDXGIFactory), (void**)&pFactory)))
+	if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&pFactory))))
 	{
 		Error(_log, "Can't enumerate devices");
 		return;
 	}
 
 	IDXGIAdapter1* pAdapter;
-	for (UINT i = 0; pFactory->EnumAdapters1(i, &pAdapter) != DXGI_ERROR_NOT_FOUND; i++)
+	for (UINT i = 0; SUCCEEDED(pFactory->EnumAdapters1(i, &pAdapter)); i++)
 	{
 		DeviceProperties properties;
 		DXGI_ADAPTER_DESC1 pDesc;
 
-		pAdapter->GetDesc1(&pDesc);
+		if (FAILED(pAdapter->GetDesc1(&pDesc)))
+		{
+			SafeRelease(&pAdapter);
+			continue;
+		}
 
 		IDXGIOutput* pOutput;
-		UINT j = 0;
-		for (; pAdapter->EnumOutputs(j, &pOutput) != DXGI_ERROR_NOT_FOUND; j++)
+		UINT attached = 0;
+		for (UINT j = 0; SUCCEEDED(pAdapter->EnumOutputs(j, &pOutput)); j++)
 		{
 			DXGI_OUTPUT_DESC oDesc;
-			pOutput->GetDesc(&oDesc);
-
-			QString dev = QString::fromWCharArray(oDesc.DeviceName) + "|" + QString::fromWCharArray(pDesc.Description);
-			_deviceProperties.insert(dev, properties);
+			if (SUCCEEDED(pOutput->GetDesc(&oDesc)) && oDesc.AttachedToDesktop)
+			{
+				++attached;
+				QString dev = QString::fromWCharArray(oDesc.DeviceName) + "|" + QString::fromWCharArray(pDesc.Description);
+				_deviceProperties.insert(dev, properties);
+			}
 
 			SafeRelease(&pOutput);
 		}
 
-		if (j > 1)
+		if (attached > 1)
 		{
 			_deviceProperties.insert(MULTI_MONITOR + "|" + QString::fromWCharArray(pDesc.Description), properties);
 		}
@@ -264,6 +397,11 @@ bool DxGrabber::start()
 {
 	try
 	{
+		// stop() pauses the frame timer but keeps the duplication handle across sleep.
+		const auto selection = selectionFor(_deviceName);
+		if (_initialized && !_timer->isActive() && selection != Selection::Output)
+			uninit();
+
 		if (init())
 		{
 			for (auto&& display : _handles)
@@ -273,6 +411,8 @@ bool DxGrabber::start()
 
 			_timer->setInterval(1000 / _fps);
 			_timer->start();
+			if (selection != Selection::Output)
+				_monitorTimer->start(selection == Selection::Pointer ? 120 : 1000);
 			Info(_log, "Started");
 			return true;
 		}
@@ -287,6 +427,9 @@ bool DxGrabber::start()
 
 void DxGrabber::stop()
 {
+	_monitorTimer->stop();
+	_pendingSource.clear();
+
 	if (_initialized)
 	{
 		_timer->stop();
@@ -308,12 +451,15 @@ bool DxGrabber::initDirectX(QString selectedDeviceName)
 	}
 
 	IDXGIAdapter1* pAdapter;
-	for (UINT i = 0; pFactory->EnumAdapters1(i, &pAdapter) != DXGI_ERROR_NOT_FOUND && !exitNow; i++)
+	for (UINT i = 0; !exitNow && SUCCEEDED(pFactory->EnumAdapters1(i, &pAdapter)); i++)
 	{
-		DeviceProperties properties;
 		DXGI_ADAPTER_DESC1 pDesc{};
 
-		pAdapter->GetDesc1(&pDesc);
+		if (FAILED(pAdapter->GetDesc1(&pDesc)))
+		{
+			SafeRelease(&pAdapter);
+			continue;
+		}
 
 		QString multiName = MULTI_MONITOR + "|" + QString::fromWCharArray(pDesc.Description);
 
@@ -322,10 +468,14 @@ bool DxGrabber::initDirectX(QString selectedDeviceName)
 		IDXGIOutput* pOutput;
 
 
-		for (UINT j = 0; pAdapter->EnumOutputs(j, &pOutput) != DXGI_ERROR_NOT_FOUND && (!exitNow || (_multiMonitor && result)); j++)
+		for (UINT j = 0; (!exitNow || (_multiMonitor && result)) && SUCCEEDED(pAdapter->EnumOutputs(j, &pOutput)); j++)
 		{
 			DXGI_OUTPUT_DESC oDesc{};
-			pOutput->GetDesc(&oDesc);
+			if (FAILED(pOutput->GetDesc(&oDesc)) || !oDesc.AttachedToDesktop)
+			{
+				SafeRelease(&pOutput);
+				continue;
+			}
 
 			QString currentName = (QString::fromWCharArray(oDesc.DeviceName) + "|" + QString::fromWCharArray(pDesc.Description));
 

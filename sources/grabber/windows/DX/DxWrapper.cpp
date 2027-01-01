@@ -26,6 +26,7 @@
  */
 
 #include <QMetaType>
+#include <grabber/windows/DX/DxMonitor.h>
 #include <grabber/windows/DX/DxWrapper.h>
 
 
@@ -35,7 +36,22 @@ DxWrapper::DxWrapper(const QString& device,
 	, _grabber(device, configurationPath)
 {
 	qRegisterMetaType<Image<ColorRgb>>("Image<ColorRgb>");
+	// The active source can change independently of the original setting.
+	connect(&_grabber, &DxGrabber::SignalMonitorName, this, [this](const QString& name) { _grabberName = name; });
 	connect(&_grabber, &Grabber::SignalNewCapturedFrame, this, &SystemWrapper::newCapturedFrameHandler, Qt::DirectConnection);
     connect(&_grabber, &Grabber::SignalCapturingException, this, &SystemWrapper::capturingExceptionHandler, Qt::DirectConnection);
 }
 
+QJsonObject DxWrapper::getJsonInfo()
+{
+	// Refresh on request even if capture is disabled. Preserve the legacy modes array for API clients.
+	_grabber.getDevices();
+	auto info = SystemWrapper::getJsonInfo();
+	const auto monitors = DxMonitor::enumerate(_grabber.getVideoDevices());
+	QJsonObject choices;
+	for (auto it = monitors.cbegin(); it != monitors.cend(); ++it)
+		choices.insert(it->device, QJsonObject{ { "id", it.key() }, { "name", it->name } });
+	info["monitors"] = choices;
+	info["dynamicMode"] = true;
+	return info;
+}

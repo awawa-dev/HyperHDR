@@ -617,16 +617,57 @@ $(document).ready( function(){
 		
 	if(SYSTEM_AVAILABLE) 
 	{
-		window.schema.systemGrabber.properties.device.enum = ["auto"];
-		window.schema.systemGrabber.properties.device.options = {};
-		window.schema.systemGrabber.properties.device.options.enum_titles = ["edt_conf_enum_automatic"];
-		
-		for(var i = 0; i < window.serverInfo.systemGrabbers.modes.length; i++)
+		const grabber = window.serverInfo.systemGrabbers;
+		const device = window.schema.systemGrabber.properties.device;
+		const saved = window.serverConfig.systemGrabber.device;
+		const dx11 = grabber.device === "DirectX11";
+		const legacyMonitor = dx11 && grabber.monitors && grabber.monitors[saved];
+		device.enum = ["auto"];
+		device.options = { enum_titles: ["edt_conf_enum_automatic"] };
+
+		if (dx11)
 		{
-			var name = (window.serverInfo.systemGrabbers.modes[i]).toString();			
-			window.schema.systemGrabber.properties.device.enum.push(name);
-			window.schema.systemGrabber.properties.device.options.enum_titles.push(name);
+			if (grabber.dynamicMode)
+			{
+				device.enum.push("dynamic");
+				device.options.enum_titles.push("conf_grabber_dx11_dynamic");
+			}
+
+			// Only offer physical selections. Numbered DXGI outputs can be reassigned by Windows.
+			const monitors = Object.values(grabber.monitors || {}).map(monitor => ({
+				id: monitor.id,
+				name: monitor.name || $.i18n("conf_grabber_dx11_monitor")
+			}));
+			monitors.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+			let index = 0;
+			for (const [i, monitor] of monitors.entries())
+			{
+				index = i && monitors[i - 1].name === monitor.name ? index + 1 : 1;
+				const duplicate = index > 1 || (i + 1 < monitors.length && monitors[i + 1].name === monitor.name);
+				device.enum.push(monitor.id);
+				device.options.enum_titles.push(duplicate ? monitor.name + " (" + index + ")" : monitor.name);
+			}
+
+			const groups = grabber.modes.filter(mode => mode.startsWith("MULTI-MONITOR|"));
+			for (const group of groups)
+			{
+				device.enum.push(group);
+				device.options.enum_titles.push($.i18n("conf_grabber_dx11_multi") + (groups.length > 1 ? " (" + group.split('|')[1] + ")" : ""));
+			}
+
+			// JSONEditor would otherwise save "auto" when an unavailable monitor is missing from the list.
+			if (saved && !legacyMonitor && !device.enum.includes(saved))
+			{
+				device.enum.push(saved);
+				device.options.enum_titles.push("conf_grabber_dx11_unavailable");
+			}
 		}
+		else
+			for (const mode of grabber.modes)
+			{
+				device.enum.push(mode.toString());
+				device.options.enum_titles.push(mode.toString());
+			}
 		
 		$('#conf_cont').append(createOptPanel('<svg data-src="svg/capturing_software.svg" fill="currentColor" class="svg4hyperhdr"></svg>', $.i18n("edt_conf_system_heading_title"), 'editor_container_system_device', 'btn_submit_systemGrabber'));
 		$('#conf_cont').append(createHelpTable(window.schema.systemGrabber.properties, $.i18n("edt_conf_system_heading_title")));
@@ -635,6 +676,9 @@ $(document).ready( function(){
 		$('#conf_cont').append(createHelpTable(window.schema.systemControl.properties, $.i18n("edt_conf_system_control_heading_title")));			
 		
 		conf_system_section_editor = createJsonEditor('editor_container_system_device', { systemGrabber : window.schema.systemGrabber}, true, true);
+		// Map legacy selections in the editor only. Persist a physical ID on explicit save.
+		if (legacyMonitor)
+			conf_system_section_editor.getEditor('root.systemGrabber.device').setValue(legacyMonitor.id);
 		conf_editor_systemControl = createJsonEditor('editor_container_systemControl', { systemControl: window.schema.systemControl}, true, true, undefined, true);
 
 		conf_editor_systemControl.on('change',function() {
@@ -682,7 +726,14 @@ $(document).ready( function(){
 			}
 		}
 		else
-			createHint("intro", $.i18n('conf_grabber_dx11_intro'), "editor_container_system_device");
+		{
+			let hint = $.i18n('conf_grabber_dx11_intro');
+			if (grabber.dynamicMode)
+				hint = $.i18n('conf_grabber_dx11_modes') + " " + hint;
+			if (legacyMonitor)
+				hint += " " + $.i18n('conf_grabber_dx11_confirm');
+			createHint("intro", hint, "editor_container_system_device");
+		}
 	}
 	
 	if (window.serverInfo.hasCEC != 1)

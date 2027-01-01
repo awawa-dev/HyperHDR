@@ -32,7 +32,7 @@ public:
 	virtual bool isActivated(bool forced);
 
 public slots:
-	QJsonObject getJsonInfo();
+	virtual QJsonObject getJsonInfo();
 
 	void newCapturedFrameHandler(const Image<ColorRgb>& image);
 	void capturingExceptionHandler(const char* err);
