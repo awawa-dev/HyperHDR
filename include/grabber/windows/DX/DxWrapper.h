@@ -9,6 +9,7 @@ class DxWrapper : public SystemWrapper
 
 public:
 	DxWrapper(const QString& device, const QString& configurationPath);
+	QJsonObject getJsonInfo() override;
 
 private:
 	DxGrabber _grabber;

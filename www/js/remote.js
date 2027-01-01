@@ -203,6 +203,10 @@ $(document).ready(function()
 					owner = $.i18n('remote_effects_label_picture') + ' ' + owner;
 					break;
 				case "SYSTEMGRABBER":
+					if (owner === "MULTI-MONITOR")
+						owner = $.i18n('conf_grabber_dx11_multi');
+					else if (owner.startsWith("dx11:"))
+						owner = "DirectX 11"; // Temporary frame while the HDR lookup table loads.
 					owner = $.i18n('general_comp_GRABBER') + ': <span class="small text-secondary">' + owner + '<span/>';
 					break;
 				case "VIDEOGRABBER":
