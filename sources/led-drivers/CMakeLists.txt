@@ -59,6 +59,10 @@ IF ( ENABLE_HID )
 	FILE ( GLOB Leddevice_HID_SOURCES "${CURRENT_HEADER_DIR}/hid/*.h" "${CURRENT_SOURCE_DIR}/hid/*.cpp")
 endif()
 
+if ( NOT APPLE )
+	FILE ( GLOB Leddevice_USB_SOURCES "${CURRENT_HEADER_DIR}/usb/*.h" "${CURRENT_SOURCE_DIR}/usb/*.cpp")
+endif()
+
 qt_add_resources(LedDevice_RESOURCES ${CURRENT_SOURCE_DIR}/LedDeviceSchemas.qrc )
 
 SET( Leddevice_SOURCES
@@ -68,6 +72,7 @@ SET( Leddevice_SOURCES
 	${Leddevice_SPI_SOURCES}
 	${Leddevice_PWM_SOURCES}
 	${Leddevice_HID_SOURCES}
+	${Leddevice_USB_SOURCES}
 )
 
 add_library(led-drivers OBJECT ${Leddevice_SOURCES} )
@@ -83,7 +88,7 @@ IF ( HAVE_SERIAL_LED )
 endif()
 
 if(WIN32)
-	target_link_libraries(led-drivers ws2_32 hid setupapi)
+	target_link_libraries(led-drivers ws2_32 hid setupapi winusb)
 endif()
 
 if(ENABLE_WS281XPWM)
