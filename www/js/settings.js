@@ -1,6 +1,7 @@
 var storedLang;
-var availLang = ['cs','de','en','es','fr','it','nl','pl','ro','sv','vi','ru','tr','zh-CN'];
-var availLangText = ['Čeština', 'Deutsch', 'English', 'Español', 'Français', 'Italiano', 'Nederlands', 'Polski', 'Română', 'Svenska', 'Tiếng Việt', 'Русский', 'Türkçe', '汉语'];
+var availLang = ['cs','de','en','es','fr','it','nl','pl','ro','sv','uk','vi','ru','tr','zh-CN'];
+var availLangText = ['Čeština', 'Deutsch', 'English', 'Español', 'Français', 'Italiano', 'Nederlands', 'Polski', 'Română', 'Svenska', 'Українська', 'Tiếng Việt', 'Русский', 'Türkçe', '汉语'];
+
 //$.i18n.debug = true;
 
 //Change Password
